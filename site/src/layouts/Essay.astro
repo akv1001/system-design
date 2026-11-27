@@ -1,0 +1,33 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import '../styles/essay.css';
+
+interface Props {
+  number: number;
+  title: string;
+  lede: string;
+  summary: string;
+  headings: MarkdownHeading[];
+}
+
+const { number, title, lede, summary, headings } = Astro.props;
+const sections = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={`${title} · System design, version by version`} description={summary}>
+  <article class="essay">
+    <header class="essay-head">
+      <span class="eyebrow">Problem {String(number).padStart(2, '0')} · Worked example</span>
+      <h1>{title}</h1>
+      <p class="lede">{lede}</p>
+    </header>
+    <nav class="toc" aria-labelledby="toc-title">
+      <p class="toc-title" id="toc-title">On this page</p>
+      <ol>
+        {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+      </ol>
+    </nav>
+    <slot />
+  </article>
+</Base>

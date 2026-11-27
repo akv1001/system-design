@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import Essay from '../../layouts/Essay.astro';
+import { emptyNotes } from '../../lib/notes';
+
+export async function getStaticPaths() {
+  const problems = await getCollection('problems');
+  return problems.map((problem) => ({ params: { slug: problem.id }, props: { problem } }));
+}
+
+const { problem } = Astro.props;
+
+// The deploy build (REQUIRE_NOTES=1) refuses to publish an essay whose margin notes are not written yet.
+const empty = emptyNotes(problem.id);
+if (empty.length > 0 && process.env.REQUIRE_NOTES === '1') {
+  throw new Error(
+    `"${problem.data.title}" has ${empty.length} empty margin note(s): ${empty.join(', ')}. ` +
+      `Write them in src/data/notes/${problem.id}.yaml, or set skip: true, before deploying.`,
+  );
+}
+
+const { Content, headings } = await render(problem);
+---
+
+<Essay {...problem.data} headings={headings}>
+  <Content />
+</Essay>

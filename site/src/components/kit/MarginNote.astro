@@ -1,0 +1,35 @@
+---
+/**
+ * A margin note in the author's own words. The text comes only from
+ * src/data/notes/<problem>.yaml. An empty note shows a placeholder in local
+ * builds; the deploy build refuses to publish it (see src/pages/problems/[slug].astro).
+ */
+import { getNote } from '../../lib/notes';
+
+interface Props {
+  problem: string;
+  id: string;
+}
+
+const { problem, id } = Astro.props;
+const slot = getNote(problem, id);
+const paragraphs = (slot.note ?? '').trim().split(/\n\s*\n/).filter(Boolean);
+---
+
+{
+  !slot.skip &&
+    (paragraphs.length > 0 ? (
+      <aside class="margin-note">
+        <span class="margin-note-label">My note</span>
+        {paragraphs.map((p) => <p>{p}</p>)}
+      </aside>
+    ) : (
+      <aside class="margin-note is-empty" data-empty-note={id}>
+        <span class="margin-note-label">Margin note · not written yet</span>
+        <p>
+          {slot.where}. Add it to <code>src/data/notes/{problem}.yaml</code>. Local builds only: the deploy build stops while a
+          note is empty.
+        </p>
+      </aside>
+    ))
+}

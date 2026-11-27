@@ -1,0 +1,22 @@
+---
+/** The glossary terms that belong to one problem: shared terms plus its own. */
+import { glossary } from '../../lib/glossary';
+
+interface Props {
+  problem: string;
+}
+
+const { problem } = Astro.props;
+const entries = glossary.filter((e) => !e.problems || e.problems.includes(problem));
+---
+
+<dl class="glossary">
+  {
+    entries.map((e) => (
+      <div id={`glossary-${e.id}`}>
+        <dt>{e.term}</dt>
+        <dd>{e.definition}</dd>
+      </div>
+    ))
+  }
+</dl>

@@ -1,0 +1,31 @@
+# Margin notes for "Design a News Feed", in your own words.
+# Each note appears beside the essay at the spot named by `where`.
+# A good shape: what you first guessed at that point, and what the answer taught you.
+#
+# Write a note on the lines under `note: |` (a blank line starts a new paragraph):
+#
+#   note: |
+#     I first guessed ...
+#
+# While a note is empty, local builds show a placeholder and the deploy build fails.
+# To leave a spot without a note, set `skip: true`.
+
+clarifying-questions:
+  where: After the clarifying questions
+  note: ""
+
+v1-weakness:
+  where: After "Weakness of version 1", once the reader has guessed the fix
+  note: ""
+
+v2-weakness:
+  where: After "Weakness of version 2", once the reader has guessed the fix
+  note: ""
+
+cursor-paging:
+  where: After cursor paging, in Deep dive 3
+  note: ""
+
+ids-not-posts:
+  where: After "Lists hold IDs, not posts", in the final design
+  note: ""

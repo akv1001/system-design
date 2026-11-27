@@ -1,0 +1,478 @@
+---
+number: 1
+title: Design a News Feed
+lede: This is one strong answer to “Design a news feed” at the senior bar (Google L5, Meta E5), step by step.
+summary: A Facebook-scale feed, one version at a time. Build it when you read or when you write, handle the account with 100 million followers, and page without repeating a post.
+---
+
+import Ask from '../../components/kit/Ask.astro';
+import CacheWalkthrough from '../../components/kit/CacheWalkthrough';
+import Checkpoint from '../../components/kit/Checkpoint';
+import FlipCard from '../../components/kit/FlipCard';
+import FlowDiagram from '../../components/kit/FlowDiagram';
+import Glossary from '../../components/kit/Glossary.astro';
+import LookupFanout from '../../components/kit/LookupFanout';
+import MarginNote from '../../components/kit/MarginNote.astro';
+import NewsFeedEstimate from '../../components/kit/NewsFeedEstimate';
+import PagingDemo from '../../components/kit/PagingDemo';
+import Term from '../../components/kit/Term.astro';
+import TrafficJam from '../../components/kit/TrafficJam';
+import VersionedDiagram from '../../components/kit/VersionedDiagram';
+import Wide from '../../components/kit/Wide.astro';
+import { newsFeedV1, newsFeedV2, newsFeedV3, newsFeedV4, newsFeedVersions } from '../../components/diagrams/newsFeed';
+
+## How to use this page
+
+Read this as the record of a good interview, not as a test. Nobody scores this one. For each step, use three passes:
+
+1. **Guess first.** Before you read a step, spend one minute on what you would say. A wrong guess is fine.
+2. **Read and compare.** Note where your guess was different. The [Glossary](#glossary) at the end explains every technical term, and a dotted term shows its definition when you hover over it or tap it.
+3. **Ask.** Every "why this and not that?" is worth asking: <Ask>open an issue</Ask>.
+
+A strong answer follows a fixed order and keeps to time. The order and rough timings below follow Hello Interview's delivery framework (see Sources).
+
+| Step | Minutes | What you produce |
+| --- | --- | --- |
+| Clarifying questions and Step 1: Requirements | 0–7 | A scope that you and the interviewer agree on, written down |
+| Step 2: Core entities | 7–9 | The main things the system stores |
+| Step 3: API | 9–14 | The calls a client makes |
+| Step 4: High-level design | 14–25 | A simple design that meets every requirement |
+| Step 5: Deep dives | 25–40 | Two or three hard parts, solved with numbers |
+| Wrap-up | 40–45 | A short summary, then the interviewer's follow-up questions |
+
+In a 60-minute round, give the extra time to the deep dives.
+
+## The prompt and the clarifying questions
+
+The interviewer says only: **"Design a news feed, like the one on Facebook."** That short prompt hides at least six decisions, so a strong candidate asks about them first.
+
+| Your question | Interviewer's answer | Why it matters |
+| --- | --- | --- |
+| Is the feed newest-first, or ranked by a model? | Newest-first. Ranking is out of scope. | It removes a whole machine-learning system from the problem. |
+| Do users follow one-way, or connect two-way as friends? | One-way follow. | A two-way friendship is just two follows, so one model covers both. |
+| What scale? | Facebook scale. You pick the numbers. | You state them in Step 1, and they drive every later choice. |
+| Can one account have a very large number of followers? | Yes. Some have over 100 million. | This is the hardest part of the problem (Deep dive 2). |
+| How quickly must a new post appear in followers' feeds? | Within one minute is fine. | Slow work can run in the background, because nothing needs to be instant. |
+| Do posts include photos or videos? | Yes, but you need not design the media pipeline. | Media files go to separate file storage; a post holds only a link. |
+| Likes, comments, ads? | Out of scope. | Saying this out loud keeps the scope small and shows that you are in control. |
+
+Notice the third column. Each question changes the design, so none of them wastes time.
+
+<MarginNote problem="news-feed" id="clarifying-questions" />
+
+## Step 1: Requirements
+
+The system must do four things and meet five quality targets. Everything else is out of scope.
+
+**Functional requirements** (what the system does):
+
+1. A user can create a post: text, with an optional photo or video link.
+2. A user can follow and unfollow other users.
+3. A user can see a feed of posts from the accounts they follow, newest first.
+4. A user can scroll through the feed, page by page.
+
+**Non-functional requirements** (how well the system does it):
+
+1. **Scale:** 2 billion users, of whom 1 billion are active each day.
+2. **Speed:** a feed page loads in under 500 milliseconds.
+3. **<Term id="availability">Availability</Term> over consistency:** the feed always loads, but a new post may take up to one minute to reach all followers. This delay is called <Term id="eventual-consistency">eventual consistency</Term>.
+4. **Popular accounts:** an account with 100 million followers must work.
+5. **Durability:** once the system accepts a post, it never loses it.
+
+**Out of scope:** ranking, likes, comments, ads, privacy settings, notifications.
+
+Why availability over consistency? Think about each failure. A post that arrives one minute late harms nobody. A feed that fails to load harms every user who opens the app.
+
+Notice what is missing: there is no big calculation here. Hello Interview advises doing math only where it changes a design decision. This answer does its math in Deep dive 1, where the numbers decide between two designs.
+
+## Steps 2 and 3: Core entities and API
+
+The system stores three things, and four calls cover every functional requirement.
+
+**Core entities** (the main things the system stores):
+
+- **User:** an account.
+- **Follow:** a one-way link from a follower to a followee (the account being followed).
+- **Post:** the content, an optional media link, the author, and the time of creation.
+
+The feed is not a stored entity yet. It is built from Follows and Posts. Deep dive 1 decides whether to store a ready-made copy.
+
+**<Term id="api">API</Term>** (the calls a client makes):
+
+| Call | Purpose | Notes |
+| --- | --- | --- |
+| `POST /posts` with body `{content, mediaUrl}` | Create a post | Returns the new postId |
+| `PUT /users/{id}/followers` | Follow user `{id}` | PUT, because following twice must have the same effect as following once (the call is idempotent) |
+| `DELETE /users/{id}/followers` | Unfollow user `{id}` | Also idempotent |
+| `GET /feed?cursor={c}&limit=20` | Get the next page of the feed | Returns 20 posts and a nextCursor; Deep dive 3 explains the cursor |
+
+The caller's identity comes from the login token in the request header, never from the body. If it came from the body, one user could post as another.
+
+## Step 4: High-level design (version 1)
+
+From here on, the design grows one version at a time. Each version fixes one weakness of the version before it, and version 4 is the final design. Each weakness has its own heading: stop there, and guess the fix before you read on.
+
+Version 1 is the simplest design that meets every functional requirement: it builds each feed at the moment the user asks for it.
+
+<Wide>
+  <FlowDiagram client:visible spec={newsFeedV1} id="v1" />
+</Wide>
+
+**The parts:**
+
+- **<Term id="api-gateway">API gateway</Term>:** the single entry point. It checks the login token and sends each call to the right service.
+- **Post Service:** saves posts in the Posts table. Photos and videos go to <Term id="object-storage">object storage</Term> (a store for large files, such as Amazon S3). Users load them through a <Term id="cdn">CDN</Term> (servers near users that keep copies of popular files).
+- **Follow Service:** saves follows in the Follows table.
+- **Feed Service:** builds the feed when a user asks for it.
+
+**The data stores.** Both tables use a <Term id="key-value-database">key-value database</Term> that spreads data across many machines, such as DynamoDB or Cassandra. The access patterns are simple lookups by key, and the data is far too big for one machine.
+
+- **Posts table:** the key is postId. A second <Term id="index">index</Term> on (authorId, createdAt) lists one author's recent posts.
+- **Follows table:** the key is followerId, then followeeId. A <Term id="reverse-index">reverse index</Term> on followeeId answers "who follows this account?" Deep dive 1 needs it.
+
+**How a feed is built in version 1.** The Feed Service asks the Follows table whom the user follows. It then fetches each account's recent posts, merges them by time, and returns the newest 20. This is called **<Term id="fan-out-on-read">fan-out on read</Term>**: the work spreads out across many accounts at the moment of reading.
+
+### Weakness of version 1: too many lookups for each feed load
+
+A user who follows 2,000 accounts needs 2,000 lookups for every feed load. That breaks the 500-millisecond target, and it puts the heaviest load on the database at the busiest times. Say this out loud: pointing out the limits of your own design is one of the signals interviewers look for at the senior level.
+
+<Wide size="medium">
+  <LookupFanout client:visible />
+</Wide>
+
+<Checkpoint
+  client:visible
+  prompt="A user who follows 2,000 accounts needs 2,000 lookups for every feed load. How should the feed be built instead?"
+  options={[
+    {
+      id: 'pull',
+      label: 'Keep building it when the user asks (fan-out on read)',
+      outcome:
+        'That is version 1. The Feed Service repeats the lookups on every feed load, and it puts the heaviest load on the database at the busiest times.',
+    },
+    {
+      id: 'push',
+      label: 'Build each feed in advance, when a post is created (fan-out on write)',
+      outcome: 'Do the work once, when a post is written, so that reading a feed becomes a single lookup.',
+    },
+  ]}
+  answer="push"
+  reveal="Feed loads outnumber new posts 20 to 1, so the common action (reading) should be the cheap one. Deep dive 1 shows the numbers."
+/>
+
+<MarginNote problem="news-feed" id="v1-weakness" />
+
+## Deep dive 1 (version 2): Build each feed in advance, when a post is created
+
+The fix is to do the work once, when a post is written, so that reading a feed becomes a single lookup. This is called **<Term id="fan-out-on-write">fan-out on write</Term>** (or "push"): each new post is copied to every follower's feed in advance.
+
+**How it works:**
+
+1. The Post Service saves the post. It then puts a "new post" message on a <Term id="queue">queue</Term> (a waiting line of messages, such as Kafka).
+2. <Term id="feed-worker">Feed workers</Term> (background programs) read each message. They look up the author's followers in the reverse index.
+3. For each follower, a worker adds the postId to the front of that follower's <Term id="feed-list">feed list</Term> in a <Term id="cache">cache</Term> (fast in-memory storage, such as Redis). Each list keeps only the newest 500 IDs.
+4. To serve a feed, the Feed Service reads the user's list (one lookup), then fetches those 20 posts in one batch.
+
+<Wide>
+  <FlowDiagram client:visible spec={newsFeedV2} id="v2" />
+</Wide>
+
+**Why a queue sits in the middle.** The author's request returns as soon as the post is saved, without waiting for millions of copies. If a worker fails, the message stays in the queue and another worker retries it. A sudden burst of posts waits in the queue, instead of overloading the cache.
+
+**The estimate that justifies the choice.** This is the right place for numbers, because they decide between push and pull.
+
+| Quantity | Assumption | Result |
+| --- | --- | --- |
+| New posts | 1 billion daily users × 0.5 posts a day | 500 million a day, about 6,000 a second |
+| Feed loads | 1 billion daily users × 10 loads a day | 10 billion a day, about 115,000 a second |
+| Copies written | 500 million posts × 200 followers on average | 100 billion a day, about 1.2 million a second |
+| Cache memory | 1 billion lists × 500 IDs × 8 bytes | 4 TB, before replication (extra copies for safety) |
+
+Read the table from first principles. Feed loads outnumber new posts 20 to 1, so the common action (reading) should be the cheap one. 1.2 million small writes a second is a lot, but the cache spreads them across many machines. 4 TB fits in memory on about 40 servers with 100 GB each, before <Term id="replication">replication</Term>.
+
+<Wide size="medium">
+  <NewsFeedEstimate client:visible />
+</Wide>
+
+**The <Term id="trade-off">trade-off</Term>, said out loud:** "I accept more writes and 4 TB of memory to make each feed load one lookup, because reads are 20 times more common than posts."
+
+### Weakness of version 2: popular accounts need millions of copies
+
+An account with 100 million followers creates 100 million copies for a single post. That is the copy work of 500,000 ordinary posts (100 million ÷ 200). At the average rate of 1.2 million copies a second, this single post would take about 83 seconds of the whole system's capacity. Every post queued behind it waits, and the one-minute target breaks.
+
+<Wide size="medium">
+  <TrafficJam client:visible />
+</Wide>
+
+<Checkpoint
+  client:visible
+  prompt="One post from an account with 100 million followers needs 100 million copies. What should happen to posts from very popular accounts?"
+  options={[
+    {
+      id: 'push',
+      label: 'Copy them into every follower’s feed list, like every other post',
+      outcome:
+        'That is version 2. This single post would take about 83 seconds of the whole system’s capacity, and every post queued behind it waits.',
+    },
+    {
+      id: 'pull',
+      label: 'Pull them from the popular account when a follower opens the feed',
+      outcome: 'That is the hybrid: push posts from ordinary accounts, but pull posts from very popular accounts when a follower opens the feed.',
+    },
+  ]}
+  answer="pull"
+  reveal="A typical user follows only a few popular accounts. The merge then adds a few cache lookups, not thousands, and they can run in parallel."
+/>
+
+<MarginNote problem="news-feed" id="v2-weakness" />
+
+## Deep dive 2 (version 3): Pull posts from very popular accounts at read time
+
+The fix is a **<Term id="hybrid">hybrid</Term>**: push posts from ordinary accounts, but pull posts from very popular accounts when a follower opens the feed.
+
+**How the hybrid works:**
+
+1. Mark an account as popular when its followers pass a threshold, for example 100,000. Feed workers skip <Term id="fan-out">fan-out</Term> for popular accounts.
+2. Each user's follow data includes a short list of the popular accounts that the user follows.
+3. On a feed load, the Feed Service reads the user's ready-made list. It also reads the recent posts of each popular account the user follows, then merges both by time.
+4. The IDs of each popular account's recent posts stay in the cache all the time, because millions of followers read them.
+
+<Wide>
+  <FlowDiagram client:visible spec={newsFeedV3} id="v3" />
+</Wide>
+
+**The <Term id="popular-list">popular list</Term> (step 2).** The Feed Service must know which popular accounts a user follows. The other option is to work this out on every feed load: read all of the user's follows (2,000 for a heavy user), then keep only the popular accounts. That is the trade-off of version 2 again, at a smaller size. Follows change much less often than feeds load, so do the work when a follow changes.
+
+Keep the popular list in the <Term id="feed-cache">feed cache</Term>, next to the user's feed list, so that one request gets both. The memory cost is small: 1 billion daily users × about 10 IDs × 8 bytes ≈ 80 GB, compared with 4 TB for the feed lists. The list needs no table of its own. If the cache loses it, rebuild it from the Follows table.
+
+**Keeping the popular list correct.** Two events change the list:
+
+1. The user follows or unfollows a popular account. The Follow Service adds the account to the user's popular list, or removes it.
+2. An account crosses the threshold. A background job uses the reverse index to find the account's followers, and adds the account to the popular list of each follower. That is 100,000 writes or more, but it happens only once for each account.
+
+<Checkpoint
+  client:visible
+  prompt="An account crosses the threshold. Its posts must switch from push to pull, and the order of the two changes matters. Which comes first?"
+  options={[
+    {
+      id: 'lists',
+      label: 'Update the popular lists, then stop pushing its new posts',
+      outcome: 'Some posts arrive by both push and pull for a short time, so the merge removes duplicates.',
+    },
+    {
+      id: 'stop',
+      label: 'Stop pushing its new posts, then update the popular lists',
+      outcome: 'Followers miss the account’s new posts until the job reaches them.',
+    },
+  ]}
+  answer="lists"
+/>
+
+When an account crosses the threshold, the order matters: first update the popular lists, then stop pushing the account's new posts. In the other order, followers miss the account's new posts until the job reaches them. In the right order, some posts arrive by both push and pull for a short time, so the merge removes duplicates.
+
+**The <Term id="recent-posts-list">recent-posts list</Term> (step 4).** To pull, the Feed Service must find the newest posts of each popular account. At that point, it knows the account ID but no post IDs. The Posts table can answer with its index on (authorId, createdAt), but millions of followers would read the same rows. So a cache keeps one list for each popular account: the IDs of its newest posts, newest first. When a popular account posts, the Post Service adds the new ID to the front of its list.
+
+**Why reads stay fast.** State this assumption out loud: a typical user follows only a few popular accounts. The merge then adds a few cache lookups, not thousands, and they can run in parallel.
+
+**Tuning the threshold.** 100,000 is a starting point, not a fact. A lower threshold makes reads slower; a higher one makes writes heavier. Measure both in production, then adjust.
+
+### Weakness of version 3: every page still reads the database
+
+Each page needs 20 post bodies, and version 3 reads them from the Posts table. That is 115,000 feed loads a second × 20 posts = 2.3 million database reads a second.
+
+The reads are also uneven. The database spreads posts across its machines by postId, so all reads of one post go to the same few machines. A new post from an account with 100 million followers gets millions of reads within minutes, and all of them go to those few machines.
+
+Two smaller gaps remain. With page numbers, new posts that arrive at the top push older posts down, so page 2 repeats posts from page 1. And each feed list holds only 500 IDs, so a long scroll runs out of posts.
+
+<Checkpoint
+  client:visible
+  prompt="One of the smaller gaps: new posts arrive at the top while the user scrolls. How should the client ask for the next page?"
+  options={[
+    {
+      id: 'page',
+      label: 'By page number: page 2, then page 3',
+      outcome: 'New posts that arrive at the top push older posts down, so page 2 repeats posts from page 1.',
+    },
+    {
+      id: 'cursor',
+      label: 'By the time and ID of the last post it saw',
+      outcome: 'That is a cursor. It marks a fixed point in the list, so new posts cannot shift it.',
+    },
+  ]}
+  answer="cursor"
+/>
+
+## Deep dive 3 (version 4): Fast reads and safe paging
+
+Two small choices keep every scroll fast and free of repeats: cache the posts, and page with a cursor instead of page numbers.
+
+**<Term id="post-cache">Post cache</Term>.** A feed list holds only IDs, so each page also needs 20 post bodies. They come from a post cache keyed by postId, with the Posts table behind it. A post from a popular account is read by millions of users at once. That makes it a <Term id="hot-key">hot key</Term>: one cache entry that gets more reads than one server can handle. The fix is to keep several copies of each hot entry on different cache servers, and spread the reads across them. The post cache also holds the recent-posts lists from version 3. They are hot keys too, so they get the same copies.
+
+**<Term id="cursor">Cursor</Term> paging.** The client sends the time and ID of the last post it saw. The server returns the next 20 older posts. Page numbers fail here: new posts arrive at the top while the user scrolls, so "page 2" would shift and repeat posts from page 1. A cursor marks a fixed point in the list, so new posts cannot shift it.
+
+<Wide size="medium">
+  <PagingDemo client:visible />
+</Wide>
+
+<MarginNote problem="news-feed" id="cursor-paging" />
+
+**Past the end of the list.** Each cached list holds only 500 IDs. A user who scrolls further gets older posts built the version 1 way (fan-out on read). State the assumption: few users scroll past 500 posts, so this slow path is rare.
+
+## The final design
+
+Version 4 is the final design. The diagram shows its write path and its read path. The parts after the diagram show the cache in detail.
+
+<Wide>
+  <FlowDiagram client:visible spec={newsFeedV4} id="v4" />
+</Wide>
+
+### What the cache holds
+
+The cache has two parts. The feed cache holds two entries for each user. The post cache holds one list for each popular account, and the content of each post. In the example below, Alice follows two ordinary accounts (bob and carol) and two popular accounts (star1 and star2).
+
+<Checkpoint
+  client:visible
+  prompt="One post can be in millions of feed lists. What should each list hold?"
+  options={[
+    {
+      id: 'posts',
+      label: 'The full posts, about 1 KB each',
+      outcome: 'If every list held full posts, the feed lists would need about 500 TB instead of 4 TB.',
+    },
+    {
+      id: 'ids',
+      label: 'Only the post IDs, 8 bytes each',
+      outcome: 'Each post is stored once, under its own key, and the lists point to it by ID.',
+    },
+  ]}
+  answer="ids"
+/>
+
+| Cache | Key | Value | Example for Alice |
+| --- | --- | --- | --- |
+| Feed cache | `feed:{userId}` | Up to 500 post IDs from ordinary accounts, newest first (version 2) | `feed:alice → [p881, p870, p866, …]` |
+| Feed cache | `popular:{userId}` | The popular accounts that the user follows (version 3) | `popular:alice → {star1, star2}` |
+| Post cache | `recent:{accountId}` | The newest post IDs of one popular account (version 3) | `recent:star1 → [p903, p877, …]` |
+| Post cache | `post:{postId}` | The content of one post: author, text, media link, and time (version 4) | `post:p903 → {author: star1, text, mediaUrl, createdAt}` |
+
+**Lists hold IDs, not posts.** One post can be in millions of feed lists. An ID is 8 bytes, and a post is about 1 KB. If every list held full posts, the feed lists would need about 500 TB instead of 4 TB. So each post is stored once, under its own key, and the lists point to it by ID.
+
+<MarginNote problem="news-feed" id="ids-not-posts" />
+
+**IDs grow with time.** The first part of each post ID is the time the post was created, so a newer post has a bigger ID. Twitter's Snowflake IDs work this way. Sorting by ID is then the same as sorting by time, so the Feed Service can merge lists without reading any post.
+
+### How a feed load uses the cache
+
+A feed load has two paths, one for each kind of account. Both paths end at the post cache.
+
+**Push path, for ordinary accounts:** `feed:alice` → post IDs → `post:{postId}`
+
+**Pull path, for popular accounts:** `popular:alice` → star1, star2 → `recent:star1`, `recent:star2` → post IDs → `post:{postId}`
+
+The pull path needs two extra steps before it has any post IDs. Nothing copied the popular accounts' post IDs into Alice's feed list, so after it reads the popular list, the Feed Service knows only account IDs, such as star1. A `post:` entry is found only by its post ID, so the post cache cannot tell the Feed Service which posts star1 wrote. The recent-posts list does that: its key is an account ID, and its value is a list of post IDs.
+
+One page of Alice's feed takes four steps:
+
+1. Get Alice's feed list and popular list from the feed cache, in one request.
+2. Get the recent-posts list of each popular account that she follows. Run these reads in parallel.
+3. Merge all the lists by time, remove duplicates, and keep the newest 20 IDs.
+4. Get those 20 posts from the post cache in one batch. If a post is not in the cache, read it from the Posts table.
+
+<Wide size="medium">
+  <CacheWalkthrough client:visible />
+</Wide>
+
+### How the design got here
+
+Each version fixed one weakness of the version before it:
+
+| Version | What it does | Its weakness |
+| --- | --- | --- |
+| 1 | Builds each feed when the user asks (fan-out on read) | A user who follows 2,000 accounts needs 2,000 lookups for every feed load |
+| 2 | Copies each new post into followers' feed lists (fan-out on write) | One post from an account with 100 million followers needs 100 million copies |
+| 3 | Pushes posts from ordinary accounts, and pulls posts from popular accounts (hybrid) | Every page reads 20 posts from the database: 2.3 million reads a second, and all reads of a popular post go to the same few machines |
+| 4 (final) | Adds a post cache, cursor paging, and a slow path past 500 IDs | None for these requirements |
+
+<Wide>
+  <VersionedDiagram client:visible versions={newsFeedVersions} id="evolution" />
+</Wide>
+
+The follow-up questions below test the limits of the final design.
+
+## Follow-up questions to expect
+
+An interviewer tests a design by changing one condition at a time. These are common ones, each with a short answer.
+
+<Wide size="medium" grid>
+  <FlipCard
+    client:visible
+    question="“I post, then open my feed at once. My post is missing. Why, and how do you fix it?”"
+    answer="Fan-out runs in the background. Write the author’s own post into the author’s own list at once, so users always see their own changes (read-your-own-writes)."
+  />
+  <FlipCard
+    client:visible
+    question="“I unfollow someone. What happens to my feed?”"
+    answer="A background job removes that account’s post IDs from your list. Until it finishes, the Feed Service filters them out at read time."
+  />
+  <FlipCard
+    client:visible
+    question="“A post is deleted.”"
+    answer="Mark it deleted in the Posts table. The Feed Service skips deleted posts when it fetches details, so old IDs in lists do no harm."
+  />
+  <FlipCard
+    client:visible
+    question="“The queue backs up.”"
+    answer="Feeds become a little stale, but they still load. Add feed workers; the queue keeps every message until a worker handles it."
+  />
+  <FlipCard
+    client:visible
+    question="“A user comes back after six months away.”"
+    answer="Skip fan-out to users inactive for 30 days, which saves writes and memory. When they return, build their list once with fan-out on read."
+  />
+  <FlipCard
+    client:visible
+    question="“The feed cache loses data.”"
+    answer="Rebuild the affected lists from the Posts and Follows tables. The cache is only a speed layer; the tables are the source of truth."
+  />
+  <FlipCard
+    client:visible
+    question="“How would you add ranking later?”"
+    answer="Treat the newest few hundred posts as candidates, and let a ranking service reorder them at read time. The rest of the design stays the same."
+  />
+</Wide>
+
+## What the interviewer scored
+
+Meta scores four skills in its 45-minute design round, and this answer earned each one at a definite moment. The list shows that the scoring rewards habits, and habits can be practised.
+
+| Skill | What it means | Where this answer showed it |
+| --- | --- | --- |
+| Problem navigation | Turn a vague prompt into a clear scope, and find the hard parts early | Seven questions in the first minutes; popular accounts named as the hard part before any drawing |
+| Solution design | A working design that meets every requirement, built in clear steps | Version 1 first; then each deep dive fixed one named weakness |
+| Technical excellence | Depth where it matters, backed by numbers | Push or pull decided by the estimate; the hybrid for popular accounts; cursor paging |
+| Communication | Lead the conversation, and say each trade-off out loud | The weakness of each version stated; a one-sentence trade-off for each choice |
+
+At the senior bar, you steer the interview with confidence, point out the limits of your own design, and go deep in about two places. This answer went deep in three.
+
+**Mistakes that lose points:**
+
+- Drawing boxes before the requirements are agreed.
+- A long estimate at the start that changes no decision.
+- Listing options ("we could use A or B") without choosing one and saying why.
+- Spending 10 minutes on one database choice, then running out of time for deep dives.
+- Missing the popular-account problem until the interviewer points it out.
+- Going quiet while thinking. Think out loud, even when you are unsure.
+
+## Glossary
+
+Every technical term on this page, in plain words.
+
+<Glossary problem="news-feed" />
+
+## Sources
+
+- [Hello Interview: Delivery Framework](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery): the step order and timings in "How to use this page", and the advice to do math only where it changes a design decision.
+- [Hello Interview: The system design interview, what is expected at each level](https://www.hellointerview.com/blog/the-system-design-interview-what-is-expected-at-each-level): the senior bar in "What the interviewer scored".
+- [DesignGurus: Meta system design interview prep (2026)](https://designgurus.substack.com/p/meta-system-design-interview-prep): Meta's four scored skills and its 45-minute round.
+
+**Further reading, after you finish this page:** [Hello Interview: FB News Feed](https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed) gives a second view of the same problem.

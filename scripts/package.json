@@ -1,0 +1,12 @@
+{
+  "name": "system-design-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Build and review helpers: screenshots of the site, SVG exports for the READMEs.",
+  "scripts": {
+    "shots": "node screenshot.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

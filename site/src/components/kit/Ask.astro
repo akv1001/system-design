@@ -1,0 +1,6 @@
+---
+/** Links to the repo's issues. CI sets PUBLIC_REPO_URL; local builds show plain text. */
+const repo = import.meta.env.PUBLIC_REPO_URL as string | undefined;
+---
+
+{repo ? <a href={`${repo.replace(/\/$/, '')}/issues/new`}><slot /></a> : <slot />}

@@ -1,0 +1,83 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Keep work-in-progress pages out of search results. */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'System design interview problems, worked one version at a time.',
+  noindex = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <script is:inline>
+      // Apply a saved or requested theme before first paint. ?theme=dark|light also works.
+      (function () {
+        try {
+          var requested = new URLSearchParams(location.search).get('theme');
+          var theme = requested || localStorage.getItem('theme');
+          if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-title" href={url('')}>System design, <span>version by version</span></a>
+      <button class="btn theme-toggle" type="button" data-theme-toggle aria-live="polite">Theme: system</button>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        Text and diagrams: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT.
+      </p>
+    </footer>
+
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const order = ['system', 'light', 'dark'] as const;
+      type Theme = (typeof order)[number];
+
+      const current = (): Theme => {
+        const value = document.documentElement.getAttribute('data-theme');
+        return value === 'light' || value === 'dark' ? value : 'system';
+      };
+
+      const render = () => {
+        if (button) button.textContent = `Theme: ${current()}`;
+      };
+
+      button?.addEventListener('click', () => {
+        const next = order[(order.indexOf(current()) + 1) % order.length];
+        if (next === 'system') {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.removeItem('theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+        }
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

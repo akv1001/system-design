@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build output
+site/dist/
+site/.astro/
+video/out/
+
+# Local only
+.DS_Store
+.env
+.env.*
+drafts/
+*.log

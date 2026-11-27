@@ -1,0 +1,96 @@
+/*
+  Design tokens. Every color on the site is a role defined here, in light and dark.
+  Strong hues are reserved for meaning: the write path (orange) and the read path (blue),
+  validated together for colorblind separation in both modes. Component types get only
+  a pale wash; their shape and label carry their identity.
+
+  Dark values are declared twice: the media query follows the OS setting, and the
+  data-theme scope follows the site's theme toggle (which wins both ways).
+*/
+:root {
+  color-scheme: light;
+
+  --page: #f9f9f7;
+  --surface-1: #fcfcfb;
+  --surface-2: #f0efec;
+  --ink-1: #0b0b0b;
+  --ink-2: #52514e;
+  --ink-3: #6f6e69;
+  --hairline: #e1e0d9;
+  --baseline: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.1);
+
+  --accent: #2a78d6;
+  --flow-write: #eb6834;
+  --flow-read: #2a78d6;
+  --on-flow: #ffffff;
+
+  /* Component washes: pale fills, so moving requests stay the strongest color. */
+  --wash-cache: rgba(27, 175, 122, 0.14);
+  --wash-db: rgba(98, 80, 214, 0.11);
+  --wash-queue: rgba(232, 123, 164, 0.16);
+  --wash-storage: rgba(237, 161, 0, 0.14);
+  --wash-service: #f0efec;
+
+  --status-good: #0ca30c;
+  --status-warning: #fab219;
+  --status-serious: #ec835a;
+  --status-critical: #d03b3b;
+  --text-good: #006300;
+  --text-critical: #b42828;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius: 12px;
+  --prose: 42rem;
+  --wide: 66rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface-1: #1a1a19;
+    --surface-2: #252523;
+    --ink-1: #f0efec;
+    --ink-2: #c3c2b7;
+    --ink-3: #9a9890;
+    --hairline: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255, 255, 255, 0.1);
+    --accent: #3987e5;
+    --flow-write: #d95926;
+    --flow-read: #3987e5;
+    --wash-cache: rgba(25, 158, 112, 0.2);
+    --wash-db: rgba(144, 133, 233, 0.18);
+    --wash-queue: rgba(213, 81, 129, 0.22);
+    --wash-storage: rgba(201, 133, 0, 0.2);
+    --wash-service: #252523;
+    --text-good: #0ca30c;
+    --text-critical: #e66767;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface-1: #1a1a19;
+  --surface-2: #252523;
+  --ink-1: #f0efec;
+  --ink-2: #c3c2b7;
+  --ink-3: #9a9890;
+  --hairline: #2c2c2a;
+  --baseline: #383835;
+  --border: rgba(255, 255, 255, 0.1);
+  --accent: #3987e5;
+  --flow-write: #d95926;
+  --flow-read: #3987e5;
+  --wash-cache: rgba(25, 158, 112, 0.2);
+  --wash-db: rgba(144, 133, 233, 0.18);
+  --wash-queue: rgba(213, 81, 129, 0.22);
+  --wash-storage: rgba(201, 133, 0, 0.2);
+  --wash-service: #252523;
+  --text-good: #0ca30c;
+  --text-critical: #e66767;
+}

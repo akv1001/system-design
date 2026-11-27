@@ -1,0 +1,99 @@
+# Shared glossary. Definitions are copied word for word from each problem's write-up.
+# `problems` marks a definition that is specific to one problem ("Here: ...").
+# Add new terms as new problems introduce them; keep ids in kebab-case.
+
+- id: api
+  term: API
+  definition: "The set of calls that a client can make to a system."
+- id: api-gateway
+  term: API gateway
+  definition: "The single entry point. It checks the login and sends each call to the right service."
+- id: availability
+  term: Availability
+  definition: "The system keeps answering requests, even when some of its parts fail."
+- id: cache
+  term: Cache
+  definition: "Fast in-memory storage that keeps copies of data that is read often. Example: Redis."
+- id: cdn
+  term: CDN (content delivery network)
+  definition: "Servers near users that keep copies of popular files, such as photos."
+- id: cursor
+  term: Cursor
+  definition: "A marker that means \"the last item I saw\". The server returns the items after it."
+- id: eventual-consistency
+  term: Eventual consistency
+  definition: "All copies of the data agree after a short delay, not at once."
+- id: fan-out
+  term: Fan-out
+  definition: "Sending one item to many places, or collecting items from many places."
+- id: fan-out-on-read
+  term: Fan-out on read (pull)
+  definition: "Build the feed at the moment the user asks for it."
+- id: fan-out-on-write
+  term: Fan-out on write (push)
+  definition: "Copy each new post into followers' feeds when the post is created."
+- id: feed-cache
+  term: Feed cache
+  definition: "The cache that holds each user's feed list and popular list."
+  problems: [news-feed]
+- id: feed-list
+  term: Feed list
+  definition: "Up to 500 post IDs for one user, newest first. Feed workers write it."
+  problems: [news-feed]
+- id: feed-worker
+  term: Feed worker
+  definition: "A background program that copies post IDs into feed lists."
+  problems: [news-feed]
+- id: hot-key
+  term: Hot key
+  definition: "One cache entry that gets more reads than one server can handle."
+- id: hybrid
+  term: Hybrid
+  definition: "Here: push for ordinary accounts, pull for popular accounts."
+  problems: [news-feed]
+- id: idempotent
+  term: Idempotent
+  definition: "Repeating a call has the same effect as making it once."
+- id: index
+  term: Index
+  definition: "An extra lookup structure that finds records by a field other than the main key."
+- id: key-value-database
+  term: Key-value database
+  definition: "A database that stores each record under a key and finds it by that key. Examples: DynamoDB, Cassandra."
+- id: object-storage
+  term: Object storage
+  definition: "A store for large files, such as photos and videos. Example: Amazon S3."
+- id: popular-list
+  term: Popular list
+  definition: "The short list of popular accounts that one user follows."
+  problems: [news-feed]
+- id: post-cache
+  term: Post cache
+  definition: "The cache that holds the content of each post, found by post ID. It also holds the recent-posts lists."
+  problems: [news-feed]
+- id: queue
+  term: Queue
+  definition: "A waiting line of messages between two parts of a system. Example: Kafka."
+- id: read-your-own-writes
+  term: Read-your-own-writes
+  definition: "Users always see their own changes at once, even if others see them later."
+- id: recent-posts-list
+  term: Recent-posts list
+  definition: "The newest post IDs of one popular account."
+  problems: [news-feed]
+- id: replication
+  term: Replication
+  definition: "Keeping copies of the same data on several machines, so that one failure loses nothing."
+- id: reverse-index
+  term: Reverse index
+  definition: "Here: a lookup from an account to its followers."
+  problems: [news-feed]
+- id: source-of-truth
+  term: Source of truth
+  definition: "The store whose data wins when copies disagree."
+- id: time-ordered-id
+  term: Time-ordered ID
+  definition: "An ID that starts with its creation time, so a newer item has a bigger ID."
+- id: trade-off
+  term: Trade-off
+  definition: "A choice that improves one thing at the cost of another."

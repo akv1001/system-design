@@ -1,0 +1,11 @@
+---
+/** Lets a figure break out of the text column: 'wide' for diagrams, 'medium' for widgets and card grids. */
+interface Props {
+  size?: 'wide' | 'medium';
+  grid?: boolean;
+}
+
+const { size = 'wide', grid = false } = Astro.props;
+---
+
+<div class:list={['breakout', `breakout--${size}`, { 'card-grid': grid }]}><slot /></div>

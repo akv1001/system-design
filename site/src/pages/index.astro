@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import Ask from '../components/kit/Ask.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const problems = (await getCollection('problems')).sort((a, b) => a.data.number - b.data.number);
+---
+
+<Base title="System design, version by version">
+  <div class="prose">
+    <section class="intro">
+      <h1>System design, version by version</h1>
+      <p class="lede">
+        Interview problems, worked step by step. Each design starts with the simplest thing that meets the requirements, and
+        each new version fixes one named weakness of the one before.
+      </p>
+      <p>
+        I'm preparing for senior system design interviews and publishing each problem as I work through it. Every diagram
+        moves, every estimate can be changed, and every fix waits until you've guessed it.
+      </p>
+    </section>
+
+    <h2>Problems</h2>
+    <ol class="problems">
+      {
+        problems.map((p) => (
+          <li class="card problem">
+            <span class="problem-number">{String(p.data.number).padStart(2, '0')}</span>
+            <div>
+              <h3>
+                <a href={url(`problems/${p.id}/`)}>{p.data.title}</a>
+              </h3>
+              <p>{p.data.summary}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h2>How to read these</h2>
+    <ol class="method">
+      <li><strong>Guess first.</strong> Before you read a step, spend one minute on what you would say. A wrong guess is fine.</li>
+      <li>
+        <strong>Read and compare.</strong> Note where your guess was different. Every technical term has a definition when you
+        hover over it or tap it.
+      </li>
+      <li><strong>Ask.</strong> Every “why this and not that?” is worth asking: <Ask>open an issue</Ask>.</li>
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .intro {
+    margin-top: 2.5rem;
+  }
+
+  .problems,
+  .method {
+    padding: 0;
+    margin: 0;
+  }
+
+  .problems {
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .problem {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+  }
+
+  .problem h3 {
+    margin: 0 0 0.35rem;
+  }
+
+  .problem h3 a {
+    color: var(--ink-1);
+  }
+
+  .problem p {
+    margin: 0 0 0.5rem;
+    color: var(--ink-2);
+  }
+
+  .problem-number {
+    color: var(--ink-3);
+    font-size: 1.15rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .method {
+    padding-left: 1.4rem;
+  }
+
+  .method li {
+    margin-bottom: 0.5rem;
+  }
+</style>

@@ -1,0 +1,160 @@
+/* The essay page: a text column, figures that break out of it, and margin notes beside it. */
+
+main {
+  overflow-x: clip;
+}
+
+.essay {
+  max-width: var(--prose);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.essay-head {
+  margin-top: 2.5rem;
+}
+
+.essay h2,
+.essay h3 {
+  scroll-margin-top: 1.25rem;
+}
+
+.essay ul,
+.essay ol {
+  padding-left: 1.4rem;
+}
+
+.essay li {
+  margin-bottom: 0.35rem;
+}
+
+/* On this page */
+.toc {
+  margin: 1.5rem 0 2.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+}
+
+.toc-title {
+  margin: 0 0 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.3rem;
+  columns: 2 15rem;
+  column-gap: 2.25rem;
+  font-size: 0.93rem;
+}
+
+.toc li {
+  break-inside: avoid;
+  margin-bottom: 0.25rem;
+}
+
+/* Figures wider than the text, centered on it */
+.breakout {
+  --w: min(var(--wide), 100vw - 2.5rem);
+  clear: both;
+  width: var(--w);
+  margin-left: calc((100% - var(--w)) / 2);
+}
+
+.breakout--medium {
+  --w: min(56rem, 100vw - 2.5rem);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* Wide tables scroll sideways on narrow screens instead of squeezing their text. */
+@media (max-width: 720px) {
+  .essay table {
+    display: block;
+    overflow-x: auto;
+  }
+  .essay th,
+  .essay td {
+    min-width: 8.5rem;
+  }
+}
+
+/* Margin notes: the author's own words */
+.margin-note {
+  margin: 1.75rem 0;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--ink-1);
+  border-radius: 0 10px 10px 0;
+  background: var(--surface-2);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.margin-note p {
+  margin: 0.35rem 0 0;
+}
+
+.margin-note-label {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.margin-note.is-empty {
+  border: 1px dashed var(--baseline);
+  border-left: 3px dashed var(--ink-3);
+  background: transparent;
+  color: var(--ink-3);
+}
+
+@media (min-width: 80rem) {
+  .margin-note {
+    float: right;
+    clear: right;
+    width: 15rem;
+    margin: 0.3rem -18rem 1rem 0;
+  }
+}
+
+/* Glossary */
+.glossary {
+  margin: 1rem 0;
+}
+
+.glossary div {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.glossary dt {
+  font-weight: 650;
+}
+
+.glossary dd {
+  margin: 0.1rem 0 0;
+  color: var(--ink-2);
+}
+
+@media (min-width: 40rem) {
+  .glossary div {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .glossary dd {
+    margin: 0;
+  }
+}

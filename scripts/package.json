@@ -2,9 +2,11 @@
   "name": "system-design-scripts",
   "private": true,
   "type": "module",
-  "description": "Build and review helpers: screenshots of the site, SVG exports for the READMEs.",
+  "description": "Review and check helpers: screenshots, browser checks of the essays, and the doc fidelity check.",
   "scripts": {
-    "shots": "node screenshot.mjs"
+    "shots": "node screenshot.mjs",
+    "check:essay": "node check-essay.mjs",
+    "fidelity": "node fidelity.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1"

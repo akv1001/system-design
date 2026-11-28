@@ -5,10 +5,12 @@ node_modules/
 site/dist/
 site/.astro/
 video/out/
+scripts/shots/
 
 # Local only
 .DS_Store
 .env
 .env.*
+.claude/settings.local.json
 drafts/
 *.log

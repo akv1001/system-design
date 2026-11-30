@@ -192,7 +192,7 @@ const ready = async (loc) => {
 
   // Version tabs
   const ev = page.locator('.dg-versions');
-  await ev.scrollIntoViewIfNeeded();
+  await ready(ev);
   await ev.getByRole('tab', { name: /Version 3/ }).click();
   check('tab 3 shows the follower counts table', (await text(ev.locator('svg.dg'))).includes('counts table'));
   await page.keyboard.press('ArrowRight');
@@ -205,7 +205,7 @@ const ready = async (loc) => {
 
   // Flip card
   const flip = page.locator('.kit-flip-inner').first();
-  await flip.scrollIntoViewIfNeeded();
+  await ready(flip);
   await flip.click();
   check('flip card turns over', (await flip.getAttribute('aria-expanded')) === 'true');
 

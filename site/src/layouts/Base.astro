@@ -8,12 +8,15 @@ interface Props {
   description?: string;
   /** Keep work-in-progress pages out of search results. */
   noindex?: boolean;
+  /** The page's author, for the author meta tag. */
+  author?: string;
 }
 
 const {
   title,
   description = 'System design interview problems, worked one version at a time.',
   noindex = false,
+  author,
 } = Astro.props;
 ---
 
@@ -24,6 +27,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {author && <meta name="author" content={author} />}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
     <script is:inline>

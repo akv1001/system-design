@@ -19,7 +19,7 @@ npx astro preview                   # serves dist/ in the background at http://l
 npx astro preview stop
 
 # Checks: run in scripts/ after `npm install` there. The first two need the preview server.
-node check-essay.mjs                # 49 browser checks of the News Feed essay
+node check-essay.mjs                # 50 browser checks of the News Feed essay
 node screenshot.mjs / /problems/news-feed/    # full-page screenshots, 1440 and 390 px, light and dark
 node fidelity.mjs check news-feed   # every doc sentence is on the built page (needs drafts/)
 node fidelity.mjs diff <old.md> <new.md>      # what changed in a doc, and where it is used
@@ -41,14 +41,14 @@ node fidelity.mjs diff <old.md> <new.md>      # what changed in a doc, and where
 
 - Present, don't solve. Every number and claim traces to the owner's doc, and anything illustrative is labeled. Panels leave the doc's gaps empty.
 - Essay text is the doc word for word, with these deliberate changes:
-  - personal lines are removed;
+  - personal lines are removed, except the owner's name, which the page shows as a byline;
   - "doc" becomes "page";
   - "Bring questions to the chat" becomes "Ask: open an issue".
 - Diagram captions and checkpoint outcomes use the doc's own sentences.
 - Clean diagram style only. Strong color marks only the write path (orange) and read path (blue). Components get pale fills and distinct shapes.
 - Text never takes a data color, and status colors always come with an icon and words.
 - Every widget works by keyboard, respects reduced motion, and has a text alternative.
-- The repo will be public: never commit the doc's ID, personal details, or anything from `drafts/`.
+- The repo will be public: never commit the doc's ID, personal details, or anything from `drafts/`. The owner approved two exceptions on 2026-11-30: their name, Aayush Vyas, on the site and in commits, and their personal email address as the commit author and committer. Warn the owner about any other personal detail that could be published.
 - Work happens on the branch `news-feed-pilot`; don't commit to `main`. Commit when asked, or at a handoff (Working rules).
 
 ## Syncing a revised doc

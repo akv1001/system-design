@@ -12,6 +12,8 @@ const problems = defineCollection({
     lede: z.string(),
     /** One line for the home page and search results. */
     summary: z.string(),
+    /** The name in the write-up's byline, shown under the lede. Its date and @-mention stay off the page. */
+    author: z.string().optional(),
   }),
 });
 

@@ -14,6 +14,13 @@ main {
   margin-top: 2.5rem;
 }
 
+.essay-head .byline {
+  margin: 0.6rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  font-weight: 560;
+}
+
 .essay h2,
 .essay h3 {
   scroll-margin-top: 1.25rem;

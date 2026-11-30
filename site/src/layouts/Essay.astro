@@ -8,19 +8,21 @@ interface Props {
   title: string;
   lede: string;
   summary: string;
+  author?: string;
   headings: MarkdownHeading[];
 }
 
-const { number, title, lede, summary, headings } = Astro.props;
+const { number, title, lede, summary, author, headings } = Astro.props;
 const sections = headings.filter((h) => h.depth === 2);
 ---
 
-<Base title={`${title} · System design, version by version`} description={summary}>
+<Base title={`${title} · System design, version by version`} description={summary} author={author}>
   <article class="essay">
     <header class="essay-head">
       <span class="eyebrow">Problem {String(number).padStart(2, '0')} · Worked example</span>
       <h1>{title}</h1>
       <p class="lede">{lede}</p>
+      {author && <p class="byline">By {author}</p>}
     </header>
     <nav class="toc" aria-labelledby="toc-title">
       <p class="toc-title" id="toc-title">On this page</p>

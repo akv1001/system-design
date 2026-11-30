@@ -9,23 +9,31 @@
 #
 # While a note is empty, local builds show a placeholder and the deploy build fails.
 # To leave a spot without a note, set `skip: true`.
+#
+# Early preview (2026-11-30): all five are skipped so the essay can go live for review.
+# When you write a note, delete its `skip: true` line.
 
 clarifying-questions:
   where: After the clarifying questions and assumptions
   note: ""
+  skip: true
 
 v1-weakness:
   where: After "Weakness of version 1", once the reader has guessed the fix
   note: ""
+  skip: true
 
 v2-weakness:
   where: After "Weakness of version 2", once the reader has guessed the fix
   note: ""
+  skip: true
 
 cursor-paging:
   where: After cursor paging, in Steps 2 and 3
   note: ""
+  skip: true
 
 ids-not-posts:
   where: After "Lists hold IDs, not posts", in the final design
   note: ""
+  skip: true

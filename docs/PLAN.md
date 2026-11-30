@@ -12,7 +12,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 - [x] **Phase 1: Foundation.** Astro + MDX + React site, light and dark design tokens, diagram kit, glossary (29 terms), estimate formulas, deploy workflow, README, licenses.
   - Check: `npm test` passes, `npm run build` passes, screenshots at 1440 and 390 px in light and dark look right.
 - [ ] **Phase 2: News Feed essay. IN PROGRESS:** built, reviewed ("good for now"), and synced to the revised doc on 2026-11-30; waiting on the owner's review and margin notes.
-  - [x] `/problems/news-feed/`: the doc's text word for word, personal lines removed, Sources kept, 32 glossary tooltips (36 terms), table of contents.
+  - [x] `/problems/news-feed/`: the doc's text word for word, personal lines removed except the byline's name, Sources kept, 32 glossary tooltips (36 terms), table of contents.
   - [x] Diagrams for versions 1–4 on one shared layout with "new" tags and version tabs. Clicking a part opens a panel built only from doc facts.
   - [x] 5 checkpoints; widgets for v1 lookups, the v2 traffic jam, cursor paging and the cache walkthrough; the calculator; 7 flip cards.
   - [x] A data-model table for each version, from the doc; the rows a version adds are tagged "new".
@@ -21,7 +21,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
   - [x] The owner revises the doc; Claude syncs the page to it. Done 2026-11-30: most of the text, the diagrams, the panels, the widgets, the estimates and the glossary changed.
   - [ ] The owner writes or skips the 5 margin notes.
   - [ ] Stretch widgets: deferred to the backlog (interview clock, clarifying-questions chat, threshold-order timeline, hot-row heat map, rubric links).
-  - Check: `npm test`; `npm run build`; `node check-essay.mjs` (49 checks); `node fidelity.mjs check news-feed` prints "In step with the doc"; screenshots at 1440 and 390 px, light and dark.
+  - Check: `npm test`; `npm run build`; `node check-essay.mjs` (50 checks); `node fidelity.mjs check news-feed` prints "In step with the doc"; screenshots at 1440 and 390 px, light and dark.
 - [ ] **Phase 3: GitHub notes.** `problems/01-news-feed/README.md` with the four-version table and key numbers.
   - It also has the final design as an animated SVG exported from the kit, the follow-ups, sources and a link to the essay.
   - Plus a Mermaid core-entities diagram and a row in the landing README.
@@ -46,6 +46,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 | Pilot formats: interactive essay, GitHub notes, 60-second Short | The owner chose them; the essay adds the most over a doc | Social pack, study tools, long video: deferred. Generative video (Sora, Veo): labels garble and diagrams change between frames. NotebookLM: Claude can't run it |
 | Doc's teaching voice, word for word, plus the owner's margin notes | The owner chose it; every claim stays the owner's | Rewriting in another voice: the text would stop being the owner's |
 | Present, don't solve: no technical claim the doc lacks | The owner's instruction | Filling gaps with Claude's own facts |
+| The owner's name and email may be published: the name as the essay's byline and in commits, the email as the commit author and committer. Claude still warns about any other personal detail | The owner approved it on 2026-11-30 | Keeping both out, as CLAUDE.md said until then |
 | v1 widget shows the calls and the doc's own times: 10 ms a call, and 1 slow call in 1,000 | The revised doc (2026-11-30) gives these numbers; other slider positions apply the same arithmetic, and the widget says so | Counting lookups only: right while the doc gave no time per call |
 | Diagrams route every read of a table through its owner service; the Post Service is drawn tall so both paths reach it | The revised doc: only the owner service reads or writes its table, and "letting a service read a table that another service owns" loses points | The Feed Service reading the Posts and Follows tables directly, as drawn before the revision |
 | Data-model tables put the rows a version adds on a pale green wash, with a "new" tag | The doc says "The green row is new"; the tag keeps meaning from resting on color alone | Rewording "green": a new kind of change to the doc's text |
@@ -76,7 +77,6 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 - **Broken:** nothing known.
 - **Open findings from the 2026-11-28 audit** (not fixed; the owner decides which to fix):
   - `REQUIRE_NOTES=1 npm run build` empties `site/dist/` of pages. Run in the order CLAUDE.md lists the commands, the preview and the checks then fail; run `npm run build` again first.
-  - Every commit's author and committer address is a personal one, from the global git config, against CLAUDE.md's "never commit personal details". Pushing the branch as `main` would publish it.
   - CLAUDE.md facts:
     - It says Node 22.23, but `site/package.json` needs `>=22.23.4`.
     - The diagrams path `<problem>.ts` is really `newsFeed.ts`.
@@ -94,7 +94,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
   - `npm test`: 18 of 18 pass (14 estimate tests, 4 paging tests).
   - `npm run build`: passes, 2 pages.
   - `REQUIRE_NOTES=1 npm run build`: fails as designed, naming the 5 empty margin notes.
-  - `node check-essay.mjs`: 49 of 49 pass.
+  - `node check-essay.mjs`: 50 of 50 pass.
   - `node fidelity.mjs check news-feed`: "In step with the doc": 553 of 563 sentences and cells word for word, 10 deliberately different.
 - **Git:** branch `news-feed-pilot`; `9607661` holds the site and essay, and `360da18` holds CLAUDE.md, this plan and the browser checks. The 2026-11-30 handoff commit holds the doc sync.
 - **Files changed in Phase 2** (paths under `site/src/` unless shown):

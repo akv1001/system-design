@@ -57,6 +57,9 @@ const ready = async (loc) => {
 {
   const page = await open();
 
+  // Byline: the owner's name, which the owner approved for publishing
+  check('byline names the author', (await text(page.locator('.essay-head .byline'))) === 'By Aayush Vyas');
+
   // Glossary tooltip
   const term = page.locator('.term').first();
   await term.scrollIntoViewIfNeeded();
@@ -206,8 +209,9 @@ const ready = async (loc) => {
   await flip.click();
   check('flip card turns over', (await flip.getAttribute('aria-expanded')) === 'true');
 
-  // Margin notes: all five slots, all still empty
-  check('five margin-note slots, all empty', (await page.locator('.margin-note.is-empty').count()) === 5);
+  // Margin notes: all five are skipped for the early preview (2026-11-30), so none shows, not even a
+  // placeholder. When the owner writes a note and removes its `skip`, update this check.
+  check('no margin notes or placeholders while all five are skipped', (await page.locator('.margin-note').count()) === 0);
   await page.close();
 }
 

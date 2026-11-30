@@ -11,7 +11,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 
 - [x] **Phase 1: Foundation.** Astro + MDX + React site, light and dark design tokens, diagram kit, glossary (29 terms), estimate formulas, deploy workflow, README, licenses.
   - Check: `npm test` passes, `npm run build` passes, screenshots at 1440 and 390 px in light and dark look right.
-- [ ] **Phase 2: News Feed essay. IN PROGRESS:** built, reviewed ("good for now"), and synced to the revised doc on 2026-11-30; waiting on the owner's review and margin notes.
+- [ ] **Phase 2: News Feed essay. IN PROGRESS:** built, reviewed ("good for now"), synced to the revised doc, and published as an early preview on 2026-11-30; waiting on a friend's review and the margin notes.
   - [x] `/problems/news-feed/`: the doc's text word for word, personal lines removed except the byline's name, Sources kept, 32 glossary tooltips (36 terms), table of contents.
   - [x] Diagrams for versions 1–4 on one shared layout with "new" tags and version tabs. Clicking a part opens a panel built only from doc facts.
   - [x] 5 checkpoints; widgets for v1 lookups, the v2 traffic jam, cursor paging and the cache walkthrough; the calculator; 7 flip cards.
@@ -19,7 +19,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
   - [x] 5 margin-note slots. The deploy build fails while any is empty.
   - [x] Doc-sync tool, `scripts/fidelity.mjs`, and browser checks, `scripts/check-essay.mjs`.
   - [x] The owner revises the doc; Claude syncs the page to it. Done 2026-11-30: most of the text, the diagrams, the panels, the widgets, the estimates and the glossary changed.
-  - [ ] The owner writes or skips the 5 margin notes.
+  - [ ] The owner writes the 5 margin notes, or keeps some skipped. All 5 are `skip: true` for the early preview (2026-11-30); delete a note's `skip` line when it is written.
   - [ ] Stretch widgets: deferred to the backlog (interview clock, clarifying-questions chat, threshold-order timeline, hot-row heat map, rubric links).
   - Check: `npm test`; `npm run build`; `node check-essay.mjs` (50 checks); `node fidelity.mjs check news-feed` prints "In step with the doc"; screenshots at 1440 and 390 px, light and dark.
 - [ ] **Phase 3: GitHub notes.** `problems/01-news-feed/README.md` with the four-version table and key numbers.
@@ -36,8 +36,10 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
   - [ ] `.claude/skills/present-problem/`, so the next problem is `/present-problem <doc link>`.
   - [ ] `concepts:` frontmatter feeding a concept index across problems.
   - Check: the skill turns a second problem's doc into an essay that passes the same checks.
-- [ ] **Publish.** Create the public GitHub repo, push the branch as `main`, turn on Pages.
-  - Check: the deploy workflow passes, which needs the margin notes; the live site and the READMEs render; "Ask" links open the repo's issues.
+- [ ] **Publish. EARLY PREVIEW LIVE (2026-11-30)** at https://akv1001.github.io/system-design/, from the public repo https://github.com/akv1001/system-design.
+  - [x] Create the public repo, push the branch as `main`, turn on Pages (source: GitHub Actions). The first deploy passed, and the 50 browser checks pass on the live site.
+  - [ ] Launch: the margin notes are written or deliberately skipped, and the open questions are answered.
+  - Check: the deploy workflow passes; the live site and the READMEs render; "Ask" links open the repo's issues. All three held for the preview on 2026-11-30.
 
 ## Decisions
 
@@ -64,16 +66,20 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 | The doc's text and ID stay out of the repo (`drafts/` is gitignored) | The repo will be public | None |
 | Free local voice (Kokoro) for the Short | The owner chose free | ElevenLabs (about $5+/month): possible later |
 | Work committed on the branch `news-feed-pilot` | The rule is not to commit to the default branch | Committing to `main`; `main` is created at the first push |
+| Publish an early preview now, in the public repo `akv1001/system-design`, pushing the branch as `main` | The owner wants a friend's early feedback and approved a public repo on 2026-11-30. Free Pages needs a public repo, and the link stays the same at launch | An unlisted preview on Netlify or Cloudflare Pages: a second account, and a new link at launch |
+| All 5 margin notes `skip: true` for the preview | The deploy build refuses empty notes, and other builds show placeholders meant for the owner. The owner hadn't chosen, and the plan was to share before everything is done | Showing the placeholders: author instructions on a public page. A preview mode that hides empty notes: more code for a short-lived state |
+| Pushes use gh's login for that one command (`git -c credential.helper=...`, in CLAUDE.md) | The keychain credential may lack the `workflow` scope that a push touching `.github/workflows/` needs. The owner's git config stays as it was | `gh auth setup-git`: changes git's credentials for every repo on the Mac |
 
 ## Current state (2026-11-30)
 
 - **Works:**
   - The home page lists the essay, and `/problems/news-feed/` has every Phase 2 piece above.
   - Light and dark themes, keyboard use, reduced motion, and phone widths (diagrams scroll sideways).
+  - Live as an early preview: https://akv1001.github.io/system-design/problems/news-feed/. The home page's "Ask" link opens a new issue on the repo, and the README links to the essay.
 - **Unfinished:**
-  - The margin notes are empty, so the deploy build fails by design.
+  - The margin notes are not written. All 5 are skipped, so the page shows none.
   - The stretch widgets are not built. Phases 3 and 4 have not started; Phase 5 has only its first item, CLAUDE.md.
-  - There is no GitHub remote, and `main` has no commits.
+  - Launch waits on the margin notes and the open questions.
 - **Broken:** nothing known.
 - **Open findings from the 2026-11-28 audit** (not fixed; the owner decides which to fix):
   - `REQUIRE_NOTES=1 npm run build` empties `site/dist/` of pages. Run in the order CLAUDE.md lists the commands, the preview and the checks then fail; run `npm run build` again first.
@@ -93,10 +99,13 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 - **Build and test status, run 2026-11-30:**
   - `npm test`: 18 of 18 pass (14 estimate tests, 4 paging tests).
   - `npm run build`: passes, 2 pages.
-  - `REQUIRE_NOTES=1 npm run build`: fails as designed, naming the 5 empty margin notes.
-  - `node check-essay.mjs`: 50 of 50 pass.
+  - `REQUIRE_NOTES=1 npm run build`, with `BASE_PATH=/system-design` as in CI: passes, because all 5 notes are skipped.
+  - `node check-essay.mjs`: 50 of 50 pass locally, and on the live site twice in a row. The first live run caught two checks that clicked before their island loaded; they now wait for it.
   - `node fidelity.mjs check news-feed`: "In step with the doc": 553 of 563 sentences and cells word for word, 10 deliberately different.
-- **Git:** branch `news-feed-pilot`; `9607661` holds the site and essay, and `360da18` holds CLAUDE.md, this plan and the browser checks. The 2026-11-30 handoff commit holds the doc sync.
+  - Deploy run 46408115839 passed: build 26 s, deploy 12 s.
+- **Git:** branch `news-feed-pilot`, tracking `origin/main` in the public repo https://github.com/akv1001/system-design. `9607661` holds the site and essay, `360da18` CLAUDE.md, this plan and the browser checks, `f339079` the doc sync, and `c3c33cd` the byline and the skipped notes. The two commits after it fix the browser checks and record the publish.
+- **Outside the repo (2026-11-30):** `gh` 2.103.3 installed with Homebrew and logged in as `akv1001` (scopes include `workflow`). The GitHub repo was created with Pages on, its source set to GitHub Actions.
+- **Files changed for the early preview:** `site/src/data/notes/news-feed.yaml` (all 5 skipped), `scripts/check-essay.mjs` (the notes check, and two checks wait for their island), `README.md` (the essay link), `CLAUDE.md`, `docs/PLAN.md`.
 - **Files changed in Phase 2** (paths under `site/src/` unless shown):
   - Added:
     - `content.config.ts`, `content/problems/news-feed.mdx`, `pages/problems/[slug].astro`, `layouts/Essay.astro`, `styles/essay.css`
@@ -116,19 +125,19 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 
 ## Next steps
 
-1. The owner reviews the synced page: in `site/`, `npx astro preview`, then open `http://localhost:4321/problems/news-feed/`.
-2. The owner writes or skips the 5 margin notes, in `site/src/data/notes/news-feed.yaml` or in a "Margin notes" section of the doc.
+1. The owner sends a friend the link, https://akv1001.github.io/system-design/problems/news-feed/, and collects feedback, as GitHub issues or messages. Technical changes go into the doc first; then Claude syncs the page.
+2. The owner writes the 5 margin notes, in `site/src/data/notes/news-feed.yaml` or in a "Margin notes" section of the doc, deleting each `skip: true` line, or keeps some skipped. A push to `main` redeploys.
 3. The owner picks which open audit findings to fix (Current state lists them).
 4. Phase 3: GitHub notes for News Feed.
-5. Publish: the owner answers the open questions, approves installing `gh`, and runs `! gh auth login`; then create the repo, push the branch as `main` and turn on Pages.
+5. Launch: the owner answers the open questions (licenses, series title, Discussions).
 6. Phase 4: the Short.
 
 ## Open questions
 
-- Licenses: CC BY 4.0 for text and diagrams, MIT for code. Confirm?
+- Licenses: the repo went public on 2026-11-30 with CC BY 4.0 for text and diagrams and MIT for code. Keep them?
 - Keep the series title "System design, version by version" and the home page's intro line, or change them?
-- What is the repo's name? It will be public; should Discussions be on? "Ask" links go to Issues now.
-- Margin notes: write all 5, skip some, or drop the feature?
+- Should the repo's Discussions be on? "Ask" links go to Issues now. (The repo's name, `system-design`, was chosen on 2026-11-30.)
+- Margin notes: write all 5, skip some, or drop the feature? All 5 are skipped for the preview.
 - The feature backlog table also lives in a claude.ai doc, linked from Claude's project memory. Keep both, or move the backlog here?
 - Which stretch widgets, if any, should be built?
 - The revised doc gives each store's key, value and example, so the panels show them. It still doesn't say what a "new post" message carries, the field types, or where users are stored. Add these to the doc?

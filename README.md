@@ -11,7 +11,7 @@ I'm preparing for senior system design interviews and publishing each problem as
 
 | # | Problem | What it covers | Essay | Notes |
 |---|---|---|---|---|
-| 01 | Design a News Feed | Building the feed when you read or when you write, the account with 100 million followers, paging that never repeats a post | In progress | In progress |
+| 01 | Design a News Feed | Building the feed when you read or when you write, the account with 100 million followers, paging that never repeats a post | [Read it](https://akv1001.github.io/system-design/problems/news-feed/) (in progress) | In progress |
 
 ## How to read these
 

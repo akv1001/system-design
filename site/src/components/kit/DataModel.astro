@@ -1,0 +1,68 @@
+---
+/**
+ * "Data model in version N": every store, as the write-up's table lists them. The rows this
+ * version adds sit on a green wash, as in the write-up, and carry a "new" tag in words.
+ * Rows come from the problem's diagram data, so the tables and the part panels agree.
+ */
+import type { DataModelRow } from '../diagrams/newsFeed';
+
+interface Props {
+  rows: DataModelRow[];
+  added?: string[];
+}
+
+const { rows, added = [] } = Astro.props;
+---
+
+<table class="data-model">
+  <thead>
+    <tr>
+      <th>Store (owner)</th>
+      <th>Key</th>
+      <th>Value</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((r) => {
+        const isNew = added.includes(r.id);
+        return (
+          <tr class={isNew ? 'is-new' : undefined}>
+            <td>
+              {isNew && <span class="row-new">new</span>}
+              {isNew && ' '}
+              {r.store}
+            </td>
+            <td>
+              <code>{r.key}</code>
+            </td>
+            <td>{r.value}</td>
+            <td>
+              <code>{r.example}</code>
+            </td>
+          </tr>
+        );
+      })
+    }
+  </tbody>
+</table>
+
+<style>
+  .data-model tr.is-new td {
+    background: var(--wash-new);
+  }
+
+  .row-new {
+    display: inline-block;
+    margin-right: 0.2rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--ink-1);
+    color: var(--surface-1);
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.45;
+    vertical-align: 0.08em;
+  }
+</style>

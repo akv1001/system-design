@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DOC_DEFAULTS, copySeconds, estimateFeed, ordinaryPostsEquivalent, roundSig } from '../../lib/estimates.ts';
+import { DOC_DEFAULTS, copySeconds, estimateFeed, ordinaryPostsEquivalent } from '../../lib/estimates.ts';
 import { StatTile, formatCount } from './Calculator';
 import { useInView, usePrefersReducedMotion } from './hooks';
 import { PauseIcon, PlayIcon, ResetIcon, WarnIcon } from './icons';
@@ -7,16 +7,16 @@ import './kit.css';
 
 /**
  * Version 2's weakness, played out: one post from an account with 100 million followers
- * uses the whole system's copy capacity for about 83 seconds, past the one-minute target.
+ * uses the whole system's copy capacity for about 100 seconds, past the one-minute target.
  * All numbers are the write-up's; the queued posts are drawn only to show that they wait.
  */
 const FOLLOWERS = 100e6;
 const AVG_FOLLOWERS = DOC_DEFAULTS.avgFollowers;
-/** 1.2 million copies a second: the write-up rounds the rate before dividing by it. */
-const RATE = roundSig(estimateFeed(DOC_DEFAULTS).copiesPerSecond, 2);
+/** 1 million copies a second, the write-up's average rate. */
+const RATE = estimateFeed(DOC_DEFAULTS).copiesPerSecond;
 const TOTAL = copySeconds(FOLLOWERS, RATE);
 const TARGET = 60;
-const AXIS = 90;
+const AXIS = 120;
 const SPEED = 10;
 const QUEUED = 30;
 
@@ -111,7 +111,7 @@ export default function TrafficJam() {
           </div>
         </div>
         <div className="kit-jam-axis" aria-hidden="true">
-          {[0, 30, 60, 90].map((s) => (
+          {[0, 30, 60, 90, 120].map((s) => (
             <span key={s} style={{ left: pct(s) }}>
               {s} s
             </span>

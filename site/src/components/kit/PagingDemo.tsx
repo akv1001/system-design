@@ -5,7 +5,7 @@ import { CheckIcon, ResetIcon, WarnIcon } from './icons';
 import './kit.css';
 
 /**
- * Deep dive 3's cursor paging, side by side with page numbers. A small illustration:
+ * Step 3's "why a cursor, not a page number", side by side. A small illustration:
  * 4 posts a page instead of 20, and two new posts arriving while the user scrolls.
  */
 const SIZE = 4;
@@ -17,7 +17,7 @@ const SHOWN = 10;
 const STEPS = [
   'The client loads the first page.',
   'New posts arrive at the top while the user scrolls.',
-  'The client asks for the next page. With page numbers, page 2 shifts and repeats posts from page 1. A cursor marks a fixed point in the list, so new posts cannot shift it.',
+  'The client asks for the next page. With page numbers, “page 2” shifts and repeats posts from page 1. A cursor marks a fixed point in the feed, so new posts cannot shift it.',
 ];
 
 const page1 = pageByNumber(BEFORE, 1, SIZE);

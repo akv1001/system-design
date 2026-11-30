@@ -11,16 +11,17 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 
 - [x] **Phase 1: Foundation.** Astro + MDX + React site, light and dark design tokens, diagram kit, glossary (29 terms), estimate formulas, deploy workflow, README, licenses.
   - Check: `npm test` passes, `npm run build` passes, screenshots at 1440 and 390 px in light and dark look right.
-- [ ] **Phase 2: News Feed essay. IN PROGRESS:** built and reviewed ("good for now"); waiting on the owner.
-  - [x] `/problems/news-feed/`: the doc's text word for word, personal lines removed, Sources kept, 25 glossary tooltips, table of contents.
+- [ ] **Phase 2: News Feed essay. IN PROGRESS:** built, reviewed ("good for now"), and synced to the revised doc on 2026-11-30; waiting on the owner's review and margin notes.
+  - [x] `/problems/news-feed/`: the doc's text word for word, personal lines removed, Sources kept, 32 glossary tooltips (36 terms), table of contents.
   - [x] Diagrams for versions 1–4 on one shared layout with "new" tags and version tabs. Clicking a part opens a panel built only from doc facts.
   - [x] 5 checkpoints; widgets for v1 lookups, the v2 traffic jam, cursor paging and the cache walkthrough; the calculator; 7 flip cards.
+  - [x] A data-model table for each version, from the doc; the rows a version adds are tagged "new".
   - [x] 5 margin-note slots. The deploy build fails while any is empty.
   - [x] Doc-sync tool, `scripts/fidelity.mjs`, and browser checks, `scripts/check-essay.mjs`.
-  - [ ] The owner revises the doc; Claude syncs the page to it.
+  - [x] The owner revises the doc; Claude syncs the page to it. Done 2026-11-30: most of the text, the diagrams, the panels, the widgets, the estimates and the glossary changed.
   - [ ] The owner writes or skips the 5 margin notes.
   - [ ] Stretch widgets: deferred to the backlog (interview clock, clarifying-questions chat, threshold-order timeline, hot-row heat map, rubric links).
-  - Check: `npm test`; `npm run build`; `node check-essay.mjs` (44 checks); `node fidelity.mjs check news-feed` prints "In step with the doc"; screenshots at 1440 and 390 px, light and dark.
+  - Check: `npm test`; `npm run build`; `node check-essay.mjs` (49 checks); `node fidelity.mjs check news-feed` prints "In step with the doc"; screenshots at 1440 and 390 px, light and dark.
 - [ ] **Phase 3: GitHub notes.** `problems/01-news-feed/README.md` with the four-version table and key numbers.
   - It also has the final design as an animated SVG exported from the kit, the follow-ups, sources and a link to the essay.
   - Plus a Mermaid core-entities diagram and a row in the landing README.
@@ -45,7 +46,13 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 | Pilot formats: interactive essay, GitHub notes, 60-second Short | The owner chose them; the essay adds the most over a doc | Social pack, study tools, long video: deferred. Generative video (Sora, Veo): labels garble and diagrams change between frames. NotebookLM: Claude can't run it |
 | Doc's teaching voice, word for word, plus the owner's margin notes | The owner chose it; every claim stays the owner's | Rewriting in another voice: the text would stop being the owner's |
 | Present, don't solve: no technical claim the doc lacks | The owner's instruction | Filling gaps with Claude's own facts |
-| v1 widget counts lookups instead of showing latency | The doc gives no time per lookup | A latency line crossing 500 ms, as first planned: an invented number |
+| v1 widget shows the calls and the doc's own times: 10 ms a call, and 1 slow call in 1,000 | The revised doc (2026-11-30) gives these numbers; other slider positions apply the same arithmetic, and the widget says so | Counting lookups only: right while the doc gave no time per call |
+| Diagrams route every read of a table through its owner service; the Post Service is drawn tall so both paths reach it | The revised doc: only the owner service reads or writes its table, and "letting a service read a table that another service owns" loses points | The Feed Service reading the Posts and Follows tables directly, as drawn before the revision |
+| Data-model tables put the rows a version adds on a pale green wash, with a "new" tag | The doc says "The green row is new"; the tag keeps meaning from resting on color alone | Rewording "green": a new kind of change to the doc's text |
+| Estimates use a 100,000-second day | The doc's "Keep the math easy" rule; with it, every rate in the doc is exact | 86,400 seconds with rounding afterwards: the doc no longer rounds that way |
+| Checkpoints only where the doc weighs two options; none after version 3's weakness | Checkpoint options must be ones the doc itself weighs, and it names only one fix there | Inventing a second option |
+| Each version's data model lives with the diagram data (`newsFeedDataModel` in `newsFeed.ts`), and feeds both the essay's tables and the part panels | One source, so a table and a panel can't disagree after a sync | Typing the tables into the MDX: the panels would repeat them by hand |
+| The doc's text is saved in `drafts/` as plain markdown in one fixed form: no bold, no backslash escapes, link text without URLs, tables without the connector's empty header row | The fidelity check compares sentences, and the connector's escapes (`\[`, `\&`, `\*`) break the matches | Saving the connector's output as it comes |
 | Part panels show only facts the doc states; gaps stay empty | Same rule; the owner fills gaps by editing the doc | Inferring field types, queue message fields, a Users table |
 | One diagram kit: a pure view of (spec, beat, progress) | Site, SVG export and video share one look; new problems cost little | A separate drawing per medium |
 | Clean diagram style | The owner picked it from two styles | Hand-drawn (rough.js): heavy hatching hurt legibility; removed |
@@ -57,23 +64,39 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 | Free local voice (Kokoro) for the Short | The owner chose free | ElevenLabs (about $5+/month): possible later |
 | Work committed on the branch `news-feed-pilot` | The rule is not to commit to the default branch | Committing to `main`; `main` is created at the first push |
 
-## Current state (2026-11-28)
+## Current state (2026-11-30)
 
 - **Works:**
   - The home page lists the essay, and `/problems/news-feed/` has every Phase 2 piece above.
   - Light and dark themes, keyboard use, reduced motion, and phone widths (diagrams scroll sideways).
 - **Unfinished:**
   - The margin notes are empty, so the deploy build fails by design.
-  - The stretch widgets are not built, and Phases 3–5 have not started.
+  - The stretch widgets are not built. Phases 3 and 4 have not started; Phase 5 has only its first item, CLAUDE.md.
   - There is no GitHub remote, and `main` has no commits.
 - **Broken:** nothing known.
-- **Build and test status, run 2026-11-28:**
-  - `npm test`: 13 of 13 pass (9 estimate tests, 4 paging tests).
+- **Open findings from the 2026-11-28 audit** (not fixed; the owner decides which to fix):
+  - `REQUIRE_NOTES=1 npm run build` empties `site/dist/` of pages. Run in the order CLAUDE.md lists the commands, the preview and the checks then fail; run `npm run build` again first.
+  - Every commit's author and committer address is a personal one, from the global git config, against CLAUDE.md's "never commit personal details". Pushing the branch as `main` would publish it.
+  - CLAUDE.md facts:
+    - It says Node 22.23, but `site/package.json` needs `>=22.23.4`.
+    - The diagrams path `<problem>.ts` is really `newsFeed.ts`.
+    - `npx astro preview` backgrounds itself only when Astro detects an agent; a person needs `--background`.
+  - CLAUDE.md's "Text never takes a data color": link text and the flip-card hint use `--accent`, the same blue as the read path.
+  - CLAUDE.md's list of deliberate changes to the doc's text is out of date:
+    - The "Ask: open an issue" change no longer applies; the revised doc dropped that section.
+    - Two changes are missing: the title split into a label and a heading, and the dropped table headers ("Question", "Term", "Plain meaning").
+  - Decisions the code makes that the table below doesn't record:
+    - The check config's `mustNotAppear` list: 6 phrases from the personal lines, and the check fails if one shows up.
+    - The deploy runs only on pushes to `main` that touch `site/**` or the workflow, or when started by hand.
+    - 9 of the 36 glossary terms are tagged for News Feed only, though CLAUDE.md calls the glossary shared.
+  - Resolved by the sync: the tooltip hint that added words to a doc sentence. That section is gone.
+- **Build and test status, run 2026-11-30:**
+  - `npm test`: 18 of 18 pass (14 estimate tests, 4 paging tests).
   - `npm run build`: passes, 2 pages.
   - `REQUIRE_NOTES=1 npm run build`: fails as designed, naming the 5 empty margin notes.
-  - `node check-essay.mjs`: 44 of 44 pass.
-  - `node fidelity.mjs check news-feed`: "In step with the doc": 431 of 446 sentences and cells word for word, 15 deliberately different.
-- **Git:** branch `news-feed-pilot`; `9607661` holds the site and essay, and the handoff commit holds these files.
+  - `node check-essay.mjs`: 49 of 49 pass.
+  - `node fidelity.mjs check news-feed`: "In step with the doc": 553 of 563 sentences and cells word for word, 10 deliberately different.
+- **Git:** branch `news-feed-pilot`; `9607661` holds the site and essay, and `360da18` holds CLAUDE.md, this plan and the browser checks. The 2026-11-30 handoff commit holds the doc sync.
 - **Files changed in Phase 2** (paths under `site/src/` unless shown):
   - Added:
     - `content.config.ts`, `content/problems/news-feed.mdx`, `pages/problems/[slug].astro`, `layouts/Essay.astro`, `styles/essay.css`
@@ -86,14 +109,19 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
     - `pages/index.astro`, `styles/global.css`, `styles/tokens.css`
     - Outside `site/src/`: `site/package.json`, `.github/workflows/deploy.yml`, `.gitignore`, `README.md`, `site/README.md`, `scripts/screenshot.mjs`, `scripts/package.json`
   - Removed: `pages/dev/` (review pages), `components/diagrams/newsFeedV2.ts`, and the `roughjs` and `@fontsource/patrick-hand` packages.
+- **Files changed by the 2026-11-30 doc sync** (in the 2026-11-30 handoff commit):
+  - Added: `components/kit/DataModel.astro`.
+  - Changed: `content/problems/news-feed.mdx`, `components/diagrams/newsFeed.ts`, `components/kit/`: `LookupFanout.tsx`, `TrafficJam.tsx`, `PagingDemo.tsx`, `CacheWalkthrough.tsx`, `NewsFeedEstimate.tsx`, `kit.css`; `lib/estimates.ts`, `lib/estimates.test.ts`, `data/glossary.yaml`, `data/notes/news-feed.yaml`, `styles/tokens.css`.
+  - Outside `site/src/`: `scripts/check-essay.mjs`, `CLAUDE.md`, `docs/PLAN.md`; and, untracked, `drafts/news-feed.source.md`, `drafts/news-feed.prev.md`, `drafts/news-feed.check.json`.
 
 ## Next steps
 
-1. The owner revises the News Feed doc; Claude syncs the page (CLAUDE.md, "Syncing a revised doc").
+1. The owner reviews the synced page: in `site/`, `npx astro preview`, then open `http://localhost:4321/problems/news-feed/`.
 2. The owner writes or skips the 5 margin notes, in `site/src/data/notes/news-feed.yaml` or in a "Margin notes" section of the doc.
-3. Phase 3: GitHub notes for News Feed.
-4. Publish: the owner answers the open questions, approves installing `gh`, and runs `! gh auth login`; then create the repo, push the branch as `main` and turn on Pages.
-5. Phase 4: the Short.
+3. The owner picks which open audit findings to fix (Current state lists them).
+4. Phase 3: GitHub notes for News Feed.
+5. Publish: the owner answers the open questions, approves installing `gh`, and runs `! gh auth login`; then create the repo, push the branch as `main` and turn on Pages.
+6. Phase 4: the Short.
 
 ## Open questions
 
@@ -103,4 +131,5 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 - Margin notes: write all 5, skip some, or drop the feature?
 - The feature backlog table also lives in a claude.ai doc, linked from Claude's project memory. Keep both, or move the backlog here?
 - Which stretch widgets, if any, should be built?
-- The panels can't show what the doc doesn't state: what a "new post" message carries, field types, where users are stored. Add these to the doc?
+- The revised doc gives each store's key, value and example, so the panels show them. It still doesn't say what a "new post" message carries, the field types, or where users are stored. Add these to the doc?
+- The home page's "How to read these" list (guess first, read and compare, ask) came from the doc's "How to use this doc" section, which the revised doc dropped. Keep it as site copy, or remove it?

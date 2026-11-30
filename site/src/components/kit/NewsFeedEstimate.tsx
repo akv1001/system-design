@@ -64,7 +64,7 @@ export default function NewsFeedEstimate() {
         )}
       </p>
       <p className="kit-calc-note">
-        These are exact results. The table above rounds the defaults for speaking: about 6,000, 115,000 and 1.2 million a second.
+        Like the table, this rounds a day to 100,000 seconds (a day has 86,400) to keep the math easy.
       </p>
     </section>
   );

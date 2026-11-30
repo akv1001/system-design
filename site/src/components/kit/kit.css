@@ -498,19 +498,20 @@
 /* Version 1: lookups */
 .kit-fanout-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 1rem 1.5rem;
-  margin: 0.4rem 0 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0.4rem 0 0.75rem;
 }
-.kit-fanout-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-.kit-fanout-stats .kit-hero-value { font-size: 2.2rem; }
+.kit-fanout-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.kit-fanout-stats .kit-hero { align-content: space-between; }
+.kit-fanout-stats .kit-hero-value { font-size: 2rem; }
+.kit-fanout .kit-page-result { margin: 0 0 0.9rem; }
 .kit-fanout-grid { display: block; width: 100%; height: auto; margin-bottom: 0.6rem; }
 .kit-fanout-grid rect { fill: var(--surface-2); }
 .kit-fanout-grid rect.is-on { fill: var(--flow-read); }
 
 @media (max-width: 640px) {
-  .kit-fanout-top { grid-template-columns: 1fr; }
+  .kit-fanout-stats { grid-template-columns: 1fr; }
 }
 
 /* Version 2: the traffic jam */

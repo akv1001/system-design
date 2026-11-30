@@ -11,15 +11,24 @@
 - id: availability
   term: Availability
   definition: "The system keeps answering requests, even when some of its parts fail."
+- id: body
+  term: Body (of a request)
+  definition: "The data that a client sends with a call, such as the text of a new post."
 - id: cache
   term: Cache
   definition: "Fast in-memory storage that keeps copies of data that is read often. Example: Redis."
+- id: cache-miss
+  term: Cache miss
+  definition: "A read that does not find the item in the cache, so it goes to the database."
 - id: cdn
   term: CDN (content delivery network)
   definition: "Servers near users that keep copies of popular files, such as photos."
 - id: cursor
   term: Cursor
   definition: "A marker that means \"the last item I saw\". The server returns the items after it."
+- id: database-per-service
+  term: Database per service
+  definition: "A rule for services: each table has one owner service, and other services use the owner's API."
 - id: eventual-consistency
   term: Eventual consistency
   definition: "All copies of the data agree after a short delay, not at once."
@@ -34,7 +43,7 @@
   definition: "Copy each new post into followers' feeds when the post is created."
 - id: feed-cache
   term: Feed cache
-  definition: "The cache that holds each user's feed list and popular list."
+  definition: "The Feed Service's cache. It holds each user's feed list and popular list, and the mode of each account that is not pushed."
   problems: [news-feed]
 - id: feed-list
   term: Feed list
@@ -42,7 +51,7 @@
   problems: [news-feed]
 - id: feed-worker
   term: Feed worker
-  definition: "A background program that copies post IDs into feed lists."
+  definition: "A background program of the Feed Service. It copies post IDs into feed lists, and keeps popular lists up to date."
   problems: [news-feed]
 - id: hot-key
   term: Hot key
@@ -60,16 +69,26 @@
 - id: key-value-database
   term: Key-value database
   definition: "A database that stores each record under a key and finds it by that key. Examples: DynamoDB, Cassandra."
+- id: mode
+  term: Mode
+  definition: "Here: push, both, or pull. It says how the Feed Service delivers one account's posts."
+  problems: [news-feed]
 - id: object-storage
   term: Object storage
   definition: "A store for large files, such as photos and videos. Example: Amazon S3."
+- id: partition
+  term: Partition
+  definition: "The share of a table that one group of machines stores. One partition can serve only so many reads a second."
+- id: path
+  term: Path
+  definition: "The part of a web address that names what a call acts on, such as /user/following/bob."
 - id: popular-list
   term: Popular list
   definition: "The short list of popular accounts that one user follows."
   problems: [news-feed]
 - id: post-cache
   term: Post cache
-  definition: "The cache that holds the content of each post, found by post ID. It also holds the recent-posts lists."
+  definition: "The Post Service's cache. It holds the content of each post, found by post ID, and the recent-posts lists."
   problems: [news-feed]
 - id: queue
   term: Queue
@@ -79,7 +98,7 @@
   definition: "Users always see their own changes at once, even if others see them later."
 - id: recent-posts-list
   term: Recent-posts list
-  definition: "The newest post IDs of one popular account."
+  definition: "The newest post IDs of one account that the Feed Service pulls."
   problems: [news-feed]
 - id: replication
   term: Replication
@@ -91,6 +110,9 @@
 - id: source-of-truth
   term: Source of truth
   definition: "The store whose data wins when copies disagree."
+- id: tail-latency
+  term: Tail latency
+  definition: "The delay of the slowest calls, such as the slowest 1 in 1,000. A request that waits for many calls often waits for a slow one."
 - id: time-ordered-id
   term: Time-ordered ID
   definition: "An ID that starts with its creation time, so a newer item has a bigger ID."

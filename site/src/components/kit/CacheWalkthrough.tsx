@@ -5,7 +5,8 @@ import './kit.css';
 
 /**
  * "One page of Alice's feed takes four steps", with each cache key lighting up as it is read.
- * Keys and example values are the write-up's cache table.
+ * Keys and example values are the write-up's data model. The Feed Service reads its own cache;
+ * it reads the post cache through the Post Service, which owns it.
  */
 interface Row {
   key: string;
@@ -21,16 +22,19 @@ const FEED_CACHE: Row[] = [
 const POST_CACHE: Row[] = [
   { key: 'recent:star1', value: '[p903, p877, …]', step: 1 },
   { key: 'recent:star2', value: '[…]', step: 1 },
-  { key: 'post:p903', value: '{author: star1, text, mediaUrl, createdAt}', step: 3 },
+  { key: 'post:p903', value: '{authorId: star1, content, mediaUrl, createdAt}', step: 3 },
   { key: 'post:p881, post:p870, …', value: '{…}', step: 3 },
 ];
 
 const STEPS = [
   { text: 'Get Alice’s feed list and popular list from the feed cache, in one request.', tag: 'one request' },
-  { text: 'Get the recent-posts list of each popular account that she follows. Run these reads in parallel.', tag: 'in parallel' },
-  { text: 'Merge all the lists by time, remove duplicates, and keep the newest 20 IDs.', tag: '' },
   {
-    text: 'Get those 20 posts from the post cache in one batch. If a post is not in the cache, read it from the Posts table.',
+    text: 'Ask the Post Service for the recent-posts list of each popular account that she follows. It runs these reads in parallel.',
+    tag: 'in parallel',
+  },
+  { text: 'Merge all the lists by time, remove duplicates, and keep the newest 20 IDs that are older than the cursor.', tag: '' },
+  {
+    text: 'Ask the Post Service for those 20 posts, in one batch. It reads them from the post cache, and reads the Posts table only on a cache miss.',
     tag: 'one batch',
   },
 ];
@@ -72,8 +76,8 @@ export default function CacheWalkthrough() {
     <section className="kit-cache card" aria-label="One page of Alice's feed, step by step">
       <span className="eyebrow">One page of Alice’s feed</span>
       <div className="kit-cache-panels">
-        {panel('Feed cache', FEED_CACHE)}
-        {panel('Post cache', POST_CACHE)}
+        {panel('Feed cache (Feed Service)', FEED_CACHE)}
+        {panel('Post cache (Post Service)', POST_CACHE)}
       </div>
 
       <div className={`kit-cache-merge ${step === 2 ? 'is-active' : step > 2 ? 'is-done' : ''}`}>

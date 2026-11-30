@@ -19,7 +19,7 @@ npx astro preview                   # serves dist/ in the background at http://l
 npx astro preview stop
 
 # Checks: run in scripts/ after `npm install` there. The first two need the preview server.
-node check-essay.mjs                # 44 browser checks of the News Feed essay
+node check-essay.mjs                # 49 browser checks of the News Feed essay
 node screenshot.mjs / /problems/news-feed/    # full-page screenshots, 1440 and 390 px, light and dark
 node fidelity.mjs check news-feed   # every doc sentence is on the built page (needs drafts/)
 node fidelity.mjs diff <old.md> <new.md>      # what changed in a doc, and where it is used
@@ -54,7 +54,8 @@ node fidelity.mjs diff <old.md> <new.md>      # what changed in a doc, and where
 ## Syncing a revised doc
 
 1. Fetch the doc with the Google Drive connector; its ID is in Claude's project memory, not in this repo.
-2. Rename the old `drafts/<problem>.source.md` to `drafts/<problem>.prev.md`, and save the new text as `drafts/<problem>.source.md`.
+2. Rename the old `drafts/<problem>.source.md` to `drafts/<problem>.prev.md`, replacing any older `.prev.md`. Save the new text as `drafts/<problem>.source.md` in the old copy's plain form: no bold, no backslash escapes, link text without URLs, and tables without the empty header row and the `:-:` row.
+   - If a section is missing from the new text, ask the owner before removing it from the page. In the 2026-11-30 revision, the API table had been deleted by mistake.
 3. Run `node scripts/fidelity.mjs diff drafts/<problem>.prev.md drafts/<problem>.source.md`.
 4. Update every place it lists: the essay, captions, panels, widgets, and `site/src/lib` estimates and tests.
 5. Build. Then `node scripts/fidelity.mjs check <problem>` must print "In step with the doc".
@@ -69,7 +70,7 @@ node fidelity.mjs diff <old.md> <new.md>      # what changed in a doc, and where
 - Glossary tooltips put each definition inside its sentence's HTML. Strip `span.term-tip` before comparing page text with the doc.
 - React renders `p{id}` as two text nodes. Join all of a chip's text nodes to read it.
 - An SVG with `role="img"` hides its children from screen readers. Clickable diagrams use `role="group"` with a button per part.
-- The doc rounds a rate before reusing it: 83 s is 100 million ÷ 1.2 million. Tests follow the doc's rounding.
+- The doc keeps the math easy by rounding a day to 100,000 seconds, so its rates are exact: 100 s is 100 million ÷ 1 million. `site/src/lib/estimates.ts` uses the same day, and its tests expect the doc's numbers.
 
 ## Environment variables
 

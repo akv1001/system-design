@@ -11,7 +11,7 @@
 # To leave a spot without a note, set `skip: true`.
 
 clarifying-questions:
-  where: After the clarifying questions
+  where: After the clarifying questions and assumptions
   note: ""
 
 v1-weakness:
@@ -23,7 +23,7 @@ v2-weakness:
   note: ""
 
 cursor-paging:
-  where: After cursor paging, in Deep dive 3
+  where: After cursor paging, in Steps 2 and 3
   note: ""
 
 ids-not-posts:

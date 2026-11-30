@@ -36,6 +36,23 @@ const text = (loc) => loc.evaluate((el) => el.textContent.replace(/\s+/g, ' ').t
 const chips = (loc) => loc.locator('.kit-chip').evaluateAll((els) => els.map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()).join(' '));
 // Wait until the island holding this element has hydrated (Astro drops the ssr attribute).
 const hydrated = (page, inner) => page.waitForSelector(`astro-island:not([ssr]) ${inner}`, { timeout: 10000 });
+// Scroll a widget into view, then wait until its own island has hydrated, so clicks reach React.
+const ready = async (loc) => {
+  await loc.scrollIntoViewIfNeeded();
+  await loc.locator('xpath=ancestor::astro-island[1]').evaluate(
+    (island) =>
+      new Promise((done) => {
+        if (!island.hasAttribute('ssr')) return done(true);
+        const watch = new MutationObserver(() => {
+          if (!island.hasAttribute('ssr')) {
+            watch.disconnect();
+            done(true);
+          }
+        });
+        watch.observe(island, { attributes: true });
+      }),
+  );
+};
 
 {
   const page = await open();
@@ -57,7 +74,7 @@ const hydrated = (page, inner) => page.waitForSelector(`astro-island:not([ssr]) 
   check('stepping pauses at the end of a beat', (await text(v1.locator('.dg-play'))).includes('Play'));
   await v1.getByRole('button', { name: 'Read path' }).click();
   const hidden = await v1.locator('.dg-edge--read.is-hidden').count();
-  check('turning off the read path hides its edges', hidden === 4, `${hidden} hidden`);
+  check('turning off the read path hides its edges', hidden === 6, `${hidden} hidden`);
   await v1.getByRole('button', { name: 'Read path' }).click();
   check('v1 shows 6 beats', (await text(v1.locator('.kit-stepper-count'))).includes('of 6'));
 
@@ -74,9 +91,19 @@ const hydrated = (page, inner) => page.waitForSelector(`astro-island:not([ssr]) 
   check('ArrowRight adds lookups', afterOne > 10, `${afterOne}`);
   await page.keyboard.press('End');
   check('End sets 2,000 accounts', (await fan.locator('rect.is-on').count()) === 2000);
+  const heroes = await fan.locator('.kit-hero-value').allTextContents();
+  check('2,000 calls one after another take 20 s', heroes[1] === '20 s', heroes[1]);
+  check('2,000 calls in parallel meet about 2 slow ones', heroes[2] === 'about 2', heroes[2]);
+  check('20 s is 40 times the 500 ms target', (await text(fan.locator('.kit-page-result'))).includes('40 times the 500 ms target'));
 
-  // First checkpoint
-  const cp = page.locator('.kit-checkpoint').first();
+  // Data model tables: the rows each version adds are tagged in words, not by color alone
+  const newRows = await page.locator('.data-model tr.is-new').count();
+  check('data model tables mark 6 new rows (1, 3 and 2)', newRows === 6, `${newRows}`);
+  check('every new row says "new"', (await page.locator('.data-model tr.is-new .row-new').count()) === newRows);
+
+  // Version 1 checkpoint
+  const cp = page.locator('.kit-checkpoint').filter({ hasText: 'Keep building it' });
+  await ready(cp);
   await cp.getByRole('button', { name: /Keep building it/ }).click();
   let r = await text(cp.locator('.kit-checkpoint-result'));
   check('wrong pick explains version 1', r.includes('Not quite') && r.includes('heaviest load'));
@@ -84,12 +111,12 @@ const hydrated = (page, inner) => page.waitForSelector(`astro-island:not([ssr]) 
   await cp.getByRole('button', { name: /Build each feed in advance/ }).click();
   check('right pick confirms', (await text(cp.locator('.kit-checkpoint-result'))).startsWith('Yes.'));
 
-  // Order checkpoint has no separate reveal; the paragraph after it explains.
-  const order = page.locator('.kit-checkpoint').nth(2);
-  await order.scrollIntoViewIfNeeded();
+  // Push-to-pull checkpoint has no separate reveal; the paragraphs after it explain.
+  const order = page.locator('.kit-checkpoint').filter({ hasText: 'When should feed workers stop pushing' });
+  await ready(order);
   await order.getByRole('button', { name: 'Skip and show the answer' }).click();
   r = await text(order.locator('.kit-checkpoint-result'));
-  check('skip shows the answer', r.includes('Update the popular lists, then stop pushing'));
+  check('skip shows the answer', r.includes('At 10:10, when the job has finished'));
   check('no reveal box when none is given', !r.includes('Why:'));
 
   // Traffic jam: plays to the end
@@ -97,16 +124,16 @@ const hydrated = (page, inner) => page.waitForSelector(`astro-island:not([ssr]) 
   await jam.scrollIntoViewIfNeeded();
   await page.waitForTimeout(4000);
   const mid = await text(jam.locator('.kit-jam-readout'));
-  await page.waitForTimeout(6500);
+  await page.waitForTimeout(8000);
   const end = await text(jam.locator('.kit-jam-readout'));
   check('traffic jam counts time', /^\d+ s/.test(mid) && mid !== end, `mid "${mid.slice(0, 12)}"`);
-  check('traffic jam ends at 83 s and 100 million copies', end.startsWith('83 s') && end.includes('100 million of 100 million'));
-  check('end state says about 83 seconds', (await text(jam.locator('.kit-jam-status'))).includes('about 83 seconds'));
+  check('traffic jam ends at 100 s and 100 million copies', end.startsWith('100 s') && end.includes('100 million of 100 million'));
+  check('end state says about 100 seconds', (await text(jam.locator('.kit-jam-status'))).includes('about 100 seconds'));
   check('red overrun past the target', (await jam.locator('.kit-jam-over').count()) === 1);
 
   // Paging demo
   const pg = page.locator('.kit-paging');
-  await pg.scrollIntoViewIfNeeded();
+  await ready(pg);
   await pg.getByRole('button', { name: 'Next step' }).click();
   check('step 2 shows two new posts', (await pg.locator('.kit-page-server .kit-chip.is-new').count()) === 2);
   await pg.getByRole('button', { name: 'Next step' }).click();
@@ -120,7 +147,7 @@ const hydrated = (page, inner) => page.waitForSelector(`astro-island:not([ssr]) 
 
   // Cache walkthrough
   const cw = page.locator('.kit-cache');
-  await cw.scrollIntoViewIfNeeded();
+  await ready(cw);
   const active = async () => (await cw.locator('.kit-cache-row.is-active .kit-cache-key').allTextContents()).join(' | ');
   check('step 1 reads feed:alice and popular:alice', (await active()) === 'feed:alice | popular:alice');
   await cw.getByRole('button', { name: 'Next step' }).click();
@@ -131,19 +158,19 @@ const hydrated = (page, inner) => page.waitForSelector(`astro-island:not([ssr]) 
   check('step 4 reads the posts', (await active()).startsWith('post:p903'));
   await page.screenshot({ path: `${OUT}/cache-step4.png`, clip: await cw.boundingBox() });
 
-  // Clickable parts, with the two examples from the feedback, in the Deep dive 2 (version 3) diagram
+  // Clickable parts in the Deep dive 2 (version 3) diagram
   {
     const v3 = page.locator('.dg-figure').nth(2);
     await v3.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);
-    const recent = v3.locator('[data-node="postCache"]');
-    await recent.click();
+    const feedCache = v3.locator('[data-node="feedCache"]');
+    await feedCache.click();
     await page.waitForTimeout(500);
     let panel = await text(v3.locator('.dg-panel'));
-    check('clicking the recent-posts lists shows its keys', panel.includes('recent:{accountId}') && panel.includes('recent:star1 → [p903, p877, …]'));
+    check('clicking the feed cache shows its three keys', panel.includes('feed:{userId}') && panel.includes('popular:{userId}') && panel.includes('mode:star1 → pull'));
     check('opening a part pauses the animation', (await text(v3.locator('.dg-play'))).includes('Play'));
-    check('the part says it is expanded', (await recent.getAttribute('aria-expanded')) === 'true');
-    await v3.screenshot({ path: `${OUT}/panel-recent-posts.png` });
+    check('the part says it is expanded', (await feedCache.getAttribute('aria-expanded')) === 'true');
+    await v3.screenshot({ path: `${OUT}/panel-feed-cache.png` });
     await v3.locator('[data-node="follows"]').click();
     await page.waitForTimeout(400);
     panel = await text(v3.locator('.dg-panel'));
@@ -157,14 +184,14 @@ const hydrated = (page, inner) => page.waitForSelector(`astro-island:not([ssr]) 
     await v3.locator('[data-node="follows"]').click();
     check('clicking the open part closes it', (await v3.locator('.dg-panel').count()) === 0);
     const parts = await v3.locator('.dg-part.is-selectable').count();
-    check('every part of version 3 is selectable', parts === 11, `${parts}`);
+    check('every part of version 3 is selectable', parts === 12, `${parts}`);
   }
 
   // Version tabs
   const ev = page.locator('.dg-versions');
   await ev.scrollIntoViewIfNeeded();
   await ev.getByRole('tab', { name: /Version 3/ }).click();
-  check('tab 3 shows the recent-posts lists', (await text(ev.locator('svg.dg'))).includes('Recent-posts'));
+  check('tab 3 shows the follower counts table', (await text(ev.locator('svg.dg'))).includes('counts table'));
   await page.keyboard.press('ArrowRight');
   const selected = await text(ev.locator('[role=tab][aria-selected=true]'));
   check('arrow key moves to version 4', selected.startsWith('Version 4') && (await text(ev.locator('svg.dg'))).includes('Post cache'));
@@ -194,7 +221,7 @@ const hydrated = (page, inner) => page.waitForSelector(`astro-island:not([ssr]) 
   const jam = page.locator('.kit-jam');
   await jam.scrollIntoViewIfNeeded();
   await page.waitForTimeout(600);
-  check('reduced motion: traffic jam shows the end state', (await text(jam.locator('.kit-jam-readout'))).startsWith('83 s'));
+  check('reduced motion: traffic jam shows the end state', (await text(jam.locator('.kit-jam-readout'))).startsWith('100 s'));
   await page.close();
 }
 

@@ -1,6 +1,6 @@
 # System design, version by version
 
-The owner's system design interview solutions (Google Docs), presented as interactive essays, GitHub notes and short videos. Claude presents them and never solves the problems.
+The owner's system design interview solutions (Google Docs), presented as interactive essays and short videos. Claude presents them and never solves the problems.
 
 Stack: Astro 7 + MDX + React 19 islands in `site/`, a static build deployed to GitHub Pages by GitHub Actions. The site needs Node 22.23 or later; CI uses Node 24. Unit tests use Node's built-in test runner. Browser checks use playwright-core with the installed Google Chrome.
 
@@ -59,6 +59,7 @@ gh run watch $(gh run list --limit 1 --json databaseId -q '.[0].databaseId') --e
 - The repo is public (since 2026-11-30): never commit the doc's ID, personal details, or anything from `drafts/`. The owner approved two exceptions on 2026-11-30: their name, Aayush Vyas, on the site and in commits, and their personal email address as the commit author and committer. Warn the owner about any other personal detail that could be published.
 - Work happens on the branch `news-feed-pilot`; don't commit to `main`. Commit when asked, or at a handoff (Working rules).
 - The branch tracks `origin/main`, and pushing it there publishes the site. Push only when the owner asks.
+- The owner shares the repo link, so the README must lead readers to the essays: each problem gets a row in its table that links the essay.
 
 ## Syncing a revised doc
 

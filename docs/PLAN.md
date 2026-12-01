@@ -2,7 +2,7 @@
 
 ## Goal
 
-Publish the owner's system design interview solutions, written in Google Docs, in forms readers enjoy: an interactive essay, GitHub-readable notes, and a 60-second video per problem.
+Publish the owner's system design interview solutions, written in Google Docs, in forms readers enjoy: an interactive essay and a 60-second video per problem. Readers arrive through the GitHub repo, whose README leads to the essays.
 The text stays the owner's: Claude presents it and never solves the problems. The pipeline must repeat cheaply for each new problem.
 
 ## Plan
@@ -22,10 +22,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
   - [ ] The owner writes the 5 margin notes, or keeps some skipped. All 5 are `skip: true` for the early preview (2026-11-30); delete a note's `skip` line when it is written.
   - [ ] Stretch widgets: deferred to the backlog (interview clock, clarifying-questions chat, threshold-order timeline, hot-row heat map, rubric links).
   - Check: `npm test`; `npm run build`; `node check-essay.mjs` (50 checks); `node fidelity.mjs check news-feed` prints "In step with the doc"; screenshots at 1440 and 390 px, light and dark.
-- [ ] **Phase 3: GitHub notes.** `problems/01-news-feed/README.md` with the four-version table and key numbers.
-  - It also has the final design as an animated SVG exported from the kit, the follow-ups, sources and a link to the essay.
-  - Plus a Mermaid core-entities diagram and a row in the landing README.
-  - Check: the SVG animates and the Mermaid renders on github.com; every number traces to the doc.
+- **Phase 3: GitHub notes. DROPPED (2026-12-01).** A one-page summary in the repo would only repeat the essay. The owner shares the repo link, and the README leads readers to the essay.
 - [ ] **Phase 4: 60-second vertical Short,** "Why your feed doesn't copy celebrity posts" (v2 weakness to v3 hybrid), in `video/`.
   - A script of about 150 words that uses only the doc's numbers; the owner approves it before rendering.
   - Kokoro voice (the owner picks from 2–3 samples), Remotion at 1080×1920 and 30 fps reusing the kit, captions burned in.
@@ -45,7 +42,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 
 | Decision | Why | Rejected, and why |
 | --- | --- | --- |
-| Pilot formats: interactive essay, GitHub notes, 60-second Short | The owner chose them; the essay adds the most over a doc | Social pack, study tools, long video: deferred. Generative video (Sora, Veo): labels garble and diagrams change between frames. NotebookLM: Claude can't run it |
+| Pilot formats: interactive essay and 60-second Short. GitHub notes were dropped on 2026-12-01 (see below) | The owner chose them; the essay adds the most over a doc | Social pack, study tools, long video: deferred. Generative video (Sora, Veo): labels garble and diagrams change between frames. NotebookLM: Claude can't run it |
 | Doc's teaching voice, word for word, plus the owner's margin notes | The owner chose it; every claim stays the owner's | Rewriting in another voice: the text would stop being the owner's |
 | Present, don't solve: no technical claim the doc lacks | The owner's instruction | Filling gaps with Claude's own facts |
 | The owner's name and email may be published: the name as the essay's byline and in commits, the email as the commit author and committer. Claude still warns about any other personal detail | The owner approved it on 2026-11-30 | Keeping both out, as CLAUDE.md said until then |
@@ -57,7 +54,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 | Each version's data model lives with the diagram data (`newsFeedDataModel` in `newsFeed.ts`), and feeds both the essay's tables and the part panels | One source, so a table and a panel can't disagree after a sync | Typing the tables into the MDX: the panels would repeat them by hand |
 | The doc's text is saved in `drafts/` as plain markdown in one fixed form: no bold, no backslash escapes, link text without URLs, tables without the connector's empty header row | The fidelity check compares sentences, and the connector's escapes (`\[`, `\&`, `\*`) break the matches | Saving the connector's output as it comes |
 | Part panels show only facts the doc states; gaps stay empty | Same rule; the owner fills gaps by editing the doc | Inferring field types, queue message fields, a Users table |
-| One diagram kit: a pure view of (spec, beat, progress) | Site, SVG export and video share one look; new problems cost little | A separate drawing per medium |
+| One diagram kit: a pure view of (spec, beat, progress) | Site and video share one look; new problems cost little | A separate drawing per medium |
 | Clean diagram style | The owner picked it from two styles | Hand-drawn (rough.js): heavy hatching hurt legibility; removed |
 | Strong color only for the write path (orange) and read path (blue) | Moving requests stay the strongest marks; the pair passes the colorblind check in both themes | Six strong component colors: they competed with the moving requests |
 | Essays as an Astro content collection; the file name is the URL | Frontmatter is schema-checked; the home page lists problems | MDX files under `src/pages`: no schema, no listing |
@@ -68,6 +65,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 | Work committed on the branch `news-feed-pilot` | The rule is not to commit to the default branch | Committing to `main`; `main` is created at the first push |
 | Publish an early preview now, in the public repo `akv1001/system-design`, pushing the branch as `main` | The owner wants a friend's early feedback and approved a public repo on 2026-11-30. Free Pages needs a public repo, and the link stays the same at launch | An unlisted preview on Netlify or Cloudflare Pages: a second account, and a new link at launch |
 | All 5 margin notes `skip: true` for the preview | The deploy build refuses empty notes, and other builds show placeholders meant for the owner. The owner hadn't chosen, and the plan was to share before everything is done | Showing the placeholders: author instructions on a public page. A preview mode that hides empty notes: more code for a short-lived state |
+| No GitHub notes page; the README leads readers to the essay, with a "Read the essays" link and a table that links each essay | The owner shares the repo link, and readers should land on the essay from it (2026-12-01). A notes page would only repeat the essay in short | A one-page summary with a still diagram. The full plan: a summary with an animated SVG exported from the kit |
 | Pushes use gh's login for that one command (`git -c credential.helper=...`, in CLAUDE.md) | The keychain credential may lack the `workflow` scope that a push touching `.github/workflows/` needs. The owner's git config stays as it was | `gh auth setup-git`: changes git's credentials for every repo on the Mac |
 
 ## Current state (2026-11-30)
@@ -78,7 +76,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
   - Live as an early preview: https://akv1001.github.io/system-design/problems/news-feed/. The home page's "Ask" link opens a new issue on the repo, and the README links to the essay.
 - **Unfinished:**
   - The margin notes are not written. All 5 are skipped, so the page shows none.
-  - The stretch widgets are not built. Phases 3 and 4 have not started; Phase 5 has only its first item, CLAUDE.md.
+  - The stretch widgets are not built. Phase 3 was dropped, Phase 4 has not started, and Phase 5 has only its first item, CLAUDE.md.
   - Launch waits on the margin notes and the open questions.
 - **Broken:** nothing known.
 - **Open findings from the 2026-11-28 audit** (not fixed; the owner decides which to fix):
@@ -106,6 +104,7 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 - **Git:** branch `news-feed-pilot`, tracking `origin/main` in the public repo https://github.com/akv1001/system-design. `9607661` holds the site and essay, `360da18` CLAUDE.md, this plan and the browser checks, `f339079` the doc sync, and `c3c33cd` the byline and the skipped notes. The two commits after it fix the browser checks and record the publish.
 - **Outside the repo (2026-11-30):** `gh` 2.103.3 installed with Homebrew and logged in as `akv1001` (scopes include `workflow`). The GitHub repo was created with Pages on, its source set to GitHub Actions.
 - **Files changed for the early preview:** `site/src/data/notes/news-feed.yaml` (all 5 skipped), `scripts/check-essay.mjs` (the notes check, and two checks wait for their island), `README.md` (the essay link), `CLAUDE.md`, `docs/PLAN.md`.
+- **Files changed when the notes page was dropped (2026-12-01):** `README.md` (no Notes column or `problems/` folder; a "Read the essays" link), `CLAUDE.md`, `docs/PLAN.md`.
 - **Files changed in Phase 2** (paths under `site/src/` unless shown):
   - Added:
     - `content.config.ts`, `content/problems/news-feed.mdx`, `pages/problems/[slug].astro`, `layouts/Essay.astro`, `styles/essay.css`
@@ -128,9 +127,8 @@ Pilot problem: 01, Design a News Feed. Each phase ends with the owner's review.
 1. The owner sends a friend the link, https://akv1001.github.io/system-design/problems/news-feed/, and collects feedback, as GitHub issues or messages. Technical changes go into the doc first; then Claude syncs the page.
 2. The owner writes the 5 margin notes, in `site/src/data/notes/news-feed.yaml` or in a "Margin notes" section of the doc, deleting each `skip: true` line, or keeps some skipped. A push to `main` redeploys.
 3. The owner picks which open audit findings to fix (Current state lists them).
-4. Phase 3: GitHub notes for News Feed.
-5. Launch: the owner answers the open questions (licenses, series title, Discussions).
-6. Phase 4: the Short.
+4. Launch: the owner answers the open questions (licenses, series title, Discussions).
+5. The next build, the owner's pick: Phase 4, the Short, or Phase 5, the `/present-problem` skill for the next problem.
 
 ## Open questions
 
